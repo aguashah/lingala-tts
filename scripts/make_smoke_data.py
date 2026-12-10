@@ -72,6 +72,9 @@ CONV = [
     "Bana {k} bazali kozela taksi pembeni ya {place}.",
     "Mobali yango azali kotonga ndako na {place}.",
     "Nalingi koyekola mosala ya {job} mbula ekoya.",
+    "Nakozonga na {place} na {h}h00 mpo na kosomba {item}.",
+    "Moninga na ngai ya {place} azali {job}.",
+    "Pesa ngai {item} ya {n} FC, nabondeli yo.",
 ]
 ITEMS = ["mbala", "ndunda", "kawa", "mbisi ya mai", "nzete ya moto", "sabuni", "lotoko", "mafuta ya nguba"]
 PLACES = ["Kintambo", "Ngaliema", "Masina", "Limete", "Bandal", "Kasa-Vubu"]
@@ -99,7 +102,9 @@ def bible_lines(rng: random.Random, n: int, banned: set[str]) -> list[tuple[str,
 
 def conv_lines(rng: random.Random, n: int, banned: set[str]) -> list[str]:
     out, seen = [], set()
-    while len(out) < n:
+    for _ in range(n * 200):  # bounded: the template space is finite
+        if len(out) >= n:
+            break
         s = rng.choice(CONV).format(
             h=rng.randint(6, 11),
             item=rng.choice(ITEMS),
@@ -185,12 +190,14 @@ def main() -> None:
         )
         if i % 50 == 0:
             print(f"  bible {i}/{a.n_bible}", flush=True)
+    print("  bible done", flush=True)
     write_manifest(man / "raw_smoke_bible.jsonl", rows)
 
     rows, kinds = [], {}
     d = raw / "smoke_conv"
     d.mkdir(parents=True, exist_ok=True)
     texts = conv_lines(rng, a.n_conv, banned)
+    print(f"  conversational: {len(texts)} unique sentences", flush=True)
     for i, text in enumerate(texts):
         y = librosa.resample(pad(tts(text), sr), orig_sr=sr, target_sr=16000)
         r = rng.random()
