@@ -1,0 +1,501 @@
+id,category,text,text_norm,heldout_asr,status
+ev001,greetings,Kokamwa te.,kokamwa te.,1,needs native review
+ev002,greetings,"Zongela lisusu, nabondeli yo.","zongela lisusu, nabondeli yo.",0,needs native review
+ev003,greetings,Tokende!,tokende!,0,needs native review
+ev004,greetings,Tindela ngai mesaje.,tindela ngai mesaje.,0,needs native review
+ev005,greetings,Boyei malamu!,boyei malamu!,0,needs native review
+ev006,greetings,Nakozonga na mpokwa.,nakozonga na mpokwa.,0,needs native review
+ev007,greetings,Olobaka Falanse?,olobaka falanse?,0,needs native review
+ev008,greetings,Kolala malamu.,kolala malamu.,0,needs native review
+ev009,greetings,Olali malamu?,olali malamu?,0,needs native review
+ev010,greetings,Kende malamu.,kende malamu.,0,needs native review
+ev011,greetings,Nazali na ntango te.,nazali na ntango te.,0,needs native review
+ev012,greetings,Mpasi te.,mpasi te.,0,needs native review
+ev013,greetings,Nauti Kinshasa.,nauti kinshasa.,0,needs native review
+ev014,greetings,Bopesa ngai nzela.,bopesa ngai nzela.,0,needs native review
+ev015,greetings,Nkombo na ngai Marie.,nkombo na ngai marie.,0,needs native review
+ev016,greetings,Nakobenga yo lobi.,nakobenga yo lobi.,0,needs native review
+ev017,greetings,Nazali na motuna moko.,nazali na motuna moko.,0,needs native review
+ev018,greetings,Bozali malamu?,bozali malamu?,0,needs native review
+ev019,greetings,Banda lelo tozali baninga.,banda lelo tozali baninga.,0,needs native review
+ev020,greetings,Nakanisaki yo.,nakanisaki yo.,0,needs native review
+ev021,greetings,Ozali mobange te!,ozali mobange te!,0,needs native review
+ev022,greetings,Nasosoli malamu.,nasosoli malamu.,0,needs native review
+ev023,greetings,"Ee, nakoki kosalisa yo.","ee, nakoki kosalisa yo.",0,needs native review
+ev024,greetings,"Yaka, kota na ndako.","yaka, kota na ndako.",0,needs native review
+ev025,greetings,Botikala malamu.,botikala malamu.,0,needs native review
+ev026,greetings,Elongo na yo.,elongo na yo.,0,needs native review
+ev027,greetings,"Sango te, nazali malamu.","sango te, nazali malamu.",0,needs native review
+ev028,greetings,Mokolo elamu!,mokolo elamu!,0,needs native review
+ev029,greetings,Nakoki koloba Lingala moke.,nakoki koloba lingala moke.,0,needs native review
+ev030,greetings,Bato nyonso ya ndako bazali malamu.,bato nyonso ya ndako bazali malamu.,0,needs native review
+ev031,greetings,Mokolo ya mbotama elamu!,mokolo ya mbotama elamu!,0,needs native review
+ev032,greetings,Sango nini?,sango nini?,0,needs native review
+ev033,greetings,Nasosoli te.,nasosoli te.,0,needs native review
+ev034,greetings,Nakobosana yo te.,nakobosana yo te.,1,needs native review
+ev035,greetings,Nkombo na ngai Jean.,nkombo na ngai jean.,1,needs native review
+ev036,greetings,Fanda awa.,fanda awa.,0,needs native review
+ev037,greetings,Nasepeli mingi.,nasepeli mingi.,0,needs native review
+ev038,greetings,Okozonga ntango nini?,okozonga ntango nini?,0,needs native review
+ev039,greetings,Nazali kopema moke.,nazali kopema moke.,0,needs native review
+ev040,greetings,Nauti Brazzaville.,nauti brazzaville.,0,needs native review
+ev041,greetings,Mbote na yo.,mbote na yo.,0,needs native review
+ev042,greetings,Nabondeli yo.,nabondeli yo.,1,needs native review
+ev043,greetings,Ozali kosala malamu.,ozali kosala malamu.,1,needs native review
+ev044,greetings,"Nalali malamu, matondi.","nalali malamu, matondi.",0,needs native review
+ev045,greetings,Ozali na ntango sikoyo?,ozali na ntango sikoyo?,0,needs native review
+ev046,greetings,Tuna ngai.,tuna ngai.,0,needs native review
+ev047,greetings,"Te, ezali bongo te.","te, ezali bongo te.",1,needs native review
+ev048,greetings,Ozali malamu?,ozali malamu?,0,needs native review
+ev049,greetings,Tokomonana lobi.,tokomonana lobi.,0,needs native review
+ev050,greetings,Nakoyekola mingi.,nakoyekola mingi.,0,needs native review
+ev051,greetings,Zela ngai moke.,zela ngai moke.,0,needs native review
+ev052,greetings,Ozali moninga na ngai.,ozali moninga na ngai.,0,needs native review
+ev053,greetings,Matondi mingi.,matondi mingi.,0,needs native review
+ev054,greetings,Lala malamu.,lala malamu.,0,needs native review
+ev055,greetings,Nazali na mposa ya mai.,nazali na mposa ya mai.,0,needs native review
+ev056,greetings,Nazali koyekola Lingala.,nazali koyekola lingala.,0,needs native review
+ev057,greetings,Lingala ezali kitoko.,lingala ezali kitoko.,0,needs native review
+ev058,greetings,Ezali likambo te.,ezali likambo te.,1,needs native review
+ev059,greetings,Mosala malamu!,mosala malamu!,0,needs native review
+ev060,greetings,Olobaka Lingala?,olobaka lingala?,0,needs native review
+ev061,greetings,Nkombo na yo nani?,nkombo na yo nani?,0,needs native review
+ev062,greetings,Olingi komela nini?,olingi komela nini?,0,needs native review
+ev063,greetings,Limbisa ngai.,limbisa ngai.,0,needs native review
+ev064,greetings,Kobosana ngai te.,kobosana ngai te.,0,needs native review
+ev065,greetings,Matondi mpo na lisalisi na yo.,matondi mpo na lisalisi na yo.,0,needs native review
+ev066,greetings,Okei wapi?,okei wapi?,0,needs native review
+ev067,greetings,Likambo nini?,likambo nini?,0,needs native review
+ev068,greetings,Nazali malamu mingi lelo.,nazali malamu mingi lelo.,0,needs native review
+ev069,greetings,Butu elamu.,butu elamu.,0,needs native review
+ev070,greetings,Nalembi mingi lelo.,nalembi mingi lelo.,0,needs native review
+ev071,greetings,"Nazali malamu, matondi.","nazali malamu, matondi.",1,needs native review
+ev072,greetings,Mbote na bino.,mbote na bino.,0,needs native review
+ev073,greetings,Ozali kosala nini?,ozali kosala nini?,0,needs native review
+ev074,greetings,Nayebi te.,nayebi te.,0,needs native review
+ev075,greetings,Esengo mingi.,esengo mingi.,0,needs native review
+ev076,greetings,"Ee, ezali bongo.","ee, ezali bongo.",0,needs native review
+ev077,greetings,Nakozela yo.,nakozela yo.,0,needs native review
+ev078,greetings,Mbote!,mbote!,0,needs native review
+ev079,greetings,Pesa ngai nimero na yo.,pesa ngai nimero na yo.,0,needs native review
+ev080,greetings,Bokende malamu.,bokende malamu.,0,needs native review
+ev081,greetings,"Loba malembe, nabondeli yo.","loba malembe, nabondeli yo.",0,needs native review
+ev082,greetings,Tosepeli kozala na yo.,tosepeli kozala na yo.,0,needs native review
+ev083,greetings,Okoki kosalisa ngai?,okoki kosalisa ngai?,0,needs native review
+ev084,greetings,Kokende malamu.,kokende malamu.,0,needs native review
+ev085,greetings,Tozali malamu.,tozali malamu.,0,needs native review
+ev086,shopping,Mafuta ezali ntalo boni?,mafuta ezali ntalo boni?,1,needs native review
+ev087,shopping,Mbuma oyo ekomi.,mbuma oyo ekomi.,0,needs native review
+ev088,shopping,Ozali na ndunda lelo?,ozali na ndunda lelo?,0,needs native review
+ev089,shopping,Ozali na mungwa lelo?,ozali na mungwa lelo?,0,needs native review
+ev090,shopping,Zongisa ngai mbongo na ngai.,zongisa ngai mbongo na ngai.,1,needs native review
+ev091,shopping,Pesa ngai saki moko.,pesa ngai saki moko.,0,needs native review
+ev092,shopping,Nalingi kosomba nyama.,nalingi kosomba nyama.,0,needs native review
+ev093,shopping,Mai ezali ntalo boni?,mai ezali ntalo boni?,0,needs native review
+ev094,shopping,Nalingi kosomba makemba.,nalingi kosomba makemba.,0,needs native review
+ev095,shopping,Pondu ezali ntalo boni?,pondu ezali ntalo boni?,0,needs native review
+ev096,shopping,Fufu ezali ntalo boni?,fufu ezali ntalo boni?,0,needs native review
+ev097,shopping,Nalingi kosomba sapato.,nalingi kosomba sapato.,0,needs native review
+ev098,shopping,Nalingi yango te.,nalingi yango te.,0,needs native review
+ev099,shopping,Nalingi kosomba mbisi.,nalingi kosomba mbisi.,0,needs native review
+ev100,shopping,Ozali na fufu lelo?,ozali na fufu lelo?,0,needs native review
+ev101,shopping,Mungwa ezali ntalo boni?,mungwa ezali ntalo boni?,0,needs native review
+ev102,shopping,Bopesa ngai mai ya malili mibale.,bopesa ngai mai ya malili mibale.,0,needs native review
+ev103,shopping,Sapato ezali ntalo boni?,sapato ezali ntalo boni?,0,needs native review
+ev104,shopping,Mungwa esili na ndako.,mungwa esili na ndako.,0,needs native review
+ev105,shopping,Nalingi kosomba malala.,nalingi kosomba malala.,0,needs native review
+ev106,shopping,Bilei oyo ezali ya sika?,bilei oyo ezali ya sika?,0,needs native review
+ev107,shopping,Nalingi kosomba nsoso.,nalingi kosomba nsoso.,0,needs native review
+ev108,shopping,Ozali na makemba lelo?,ozali na makemba lelo?,0,needs native review
+ev109,shopping,Ozali na bilamba lelo?,ozali na bilamba lelo?,1,needs native review
+ev110,shopping,Pesa ngai mibale.,pesa ngai mibale.,0,needs native review
+ev111,shopping,Nakomeka yango liboso.,nakomeka yango liboso.,0,needs native review
+ev112,shopping,Ozali na mbongo ya bosongi?,ozali na mbongo ya bosongi?,0,needs native review
+ev113,shopping,Mampa esili.,mampa esili.,1,needs native review
+ev114,shopping,Loso ezali ntalo boni?,loso ezali ntalo boni?,0,needs native review
+ev115,shopping,Langi nini olingi?,langi nini olingi?,0,needs native review
+ev116,shopping,Mbisi oyo ekauki.,mbisi oyo ekauki.,0,needs native review
+ev117,shopping,Oyo eleki malamu.,oyo eleki malamu.,1,needs native review
+ev118,shopping,Nalingi kosomba ndunda.,nalingi kosomba ndunda.,0,needs native review
+ev119,shopping,Ozali na mbuma lelo?,ozali na mbuma lelo?,0,needs native review
+ev120,shopping,Nalingi kosomba bilamba.,nalingi kosomba bilamba.,0,needs native review
+ev121,shopping,Ntalo boni?,ntalo boni?,0,needs native review
+ev122,shopping,Ozali na masangu lelo?,ozali na masangu lelo?,0,needs native review
+ev123,shopping,Ozali na oyo ya monene?,ozali na oyo ya monene?,0,needs native review
+ev124,shopping,Ozali na kawa lelo?,ozali na kawa lelo?,0,needs native review
+ev125,shopping,Zando ekangami lelo.,zando ekangami lelo.,1,needs native review
+ev126,shopping,Batekaka nsoso wapi?,batekaka nsoso wapi?,0,needs native review
+ev127,shopping,Kitisa ntalo moke.,kitisa ntalo moke.,0,needs native review
+ev128,shopping,Nazali na mbongo moke te.,nazali na mbongo moke te.,1,needs native review
+ev129,shopping,Ozali na pondu lelo?,ozali na pondu lelo?,0,needs native review
+ev130,shopping,Malala oyo ezali sukali.,malala oyo ezali sukali.,0,needs native review
+ev131,shopping,Sukali ezali ntalo boni?,sukali ezali ntalo boni?,1,needs native review
+ev132,shopping,Nakosomba bilei ya poso mobimba.,nakosomba bilei ya poso mobimba.,0,needs native review
+ev133,shopping,Nzungu oyo ezali makasi?,nzungu oyo ezali makasi?,0,needs native review
+ev134,shopping,Ozali na sapato lelo?,ozali na sapato lelo?,1,needs native review
+ev135,shopping,Ntalo ebakisami.,ntalo ebakisami.,0,needs native review
+ev136,shopping,Nalingi kosomba mbuma.,nalingi kosomba mbuma.,0,needs native review
+ev137,shopping,Ozali na nyama lelo?,ozali na nyama lelo?,0,needs native review
+ev138,shopping,Ozali na mampa lelo?,ozali na mampa lelo?,0,needs native review
+ev139,shopping,Ntalo ekiti lelo.,ntalo ekiti lelo.,0,needs native review
+ev140,shopping,Nakozonga lobi kosomba.,nakozonga lobi kosomba.,0,needs native review
+ev141,shopping,Nsoso ezali ntalo boni?,nsoso ezali ntalo boni?,0,needs native review
+ev142,shopping,Ozali na malala lelo?,ozali na malala lelo?,0,needs native review
+ev143,shopping,Ozali na mai lelo?,ozali na mai lelo?,0,needs native review
+ev144,shopping,Nakozwa yango.,nakozwa yango.,0,needs native review
+ev145,shopping,Ozali na mafuta lelo?,ozali na mafuta lelo?,0,needs native review
+ev146,shopping,Nalingi kosomba kawa.,nalingi kosomba kawa.,0,needs native review
+ev147,shopping,Kawa ezali ntalo boni?,kawa ezali ntalo boni?,0,needs native review
+ev148,shopping,Nalingi langi ya bule.,nalingi langi ya bule.,0,needs native review
+ev149,shopping,Bilamba ezali ntalo boni?,bilamba ezali ntalo boni?,0,needs native review
+ev150,shopping,Nalingi kosomba masangu.,nalingi kosomba masangu.,0,needs native review
+ev151,shopping,Nalingi kosomba loso.,nalingi kosomba loso.,0,needs native review
+ev152,shopping,Nalingi kosomba mai.,nalingi kosomba mai.,0,needs native review
+ev153,shopping,Nakofuta na telefone.,nakofuta na telefone.,0,needs native review
+ev154,shopping,Mama azali koteka makemba.,mama azali koteka makemba.,0,needs native review
+ev155,shopping,Yango ezali ntalo boni?,yango ezali ntalo boni?,0,needs native review
+ev156,shopping,Ndunda ezali ntalo boni?,ndunda ezali ntalo boni?,0,needs native review
+ev157,shopping,Makemba ezali ntalo boni?,makemba ezali ntalo boni?,0,needs native review
+ev158,shopping,Elamba oyo ezali kitoko.,elamba oyo ezali kitoko.,0,needs native review
+ev159,shopping,Nalingi kosomba mampa.,nalingi kosomba mampa.,0,needs native review
+ev160,shopping,Ozali koteka nini?,ozali koteka nini?,0,needs native review
+ev161,shopping,Nalingi oyo ya moke.,nalingi oyo ya moke.,0,needs native review
+ev162,shopping,Masangu ezali ntalo boni?,masangu ezali ntalo boni?,0,needs native review
+ev163,shopping,Mbisi ezali ntalo boni?,mbisi ezali ntalo boni?,0,needs native review
+ev164,shopping,Mampa ezali ntalo boni?,mampa ezali ntalo boni?,0,needs native review
+ev165,shopping,Nalingi kosomba mafuta.,nalingi kosomba mafuta.,0,needs native review
+ev166,shopping,Pesa ngai fakture.,pesa ngai fakture.,0,needs native review
+ev167,shopping,Ozali na loso lelo?,ozali na loso lelo?,0,needs native review
+ev168,shopping,Nazali koteka bilamba.,nazali koteka bilamba.,0,needs native review
+ev169,shopping,Zando efungwami lelo?,zando efungwami lelo?,0,needs native review
+ev170,shopping,Malala ezali ntalo boni?,malala ezali ntalo boni?,0,needs native review
+ev171,shopping,Ozali na mbisi lelo?,ozali na mbisi lelo?,0,needs native review
+ev172,shopping,Bateki batondi na zando lelo.,bateki batondi na zando lelo.,0,needs native review
+ev173,shopping,Bozali na mampa ya sika?,bozali na mampa ya sika?,0,needs native review
+ev174,shopping,Bitabe ezali ntalo boni?,bitabe ezali ntalo boni?,0,needs native review
+ev175,shopping,Nalingi kosomba simu ya sika.,nalingi kosomba simu ya sika.,0,needs native review
+ev176,directions,Nakokende na esika ya bisi lobi.,nakokende na esika ya bisi lobi.,1,needs native review
+ev177,directions,Nzela ebebi mingi.,nzela ebebi mingi.,0,needs native review
+ev178,directions,Nakokende na libongo lobi.,nakokende na libongo lobi.,0,needs native review
+ev179,directions,Lakisa ngai na karte.,lakisa ngai na karte.,0,needs native review
+ev180,directions,Kende tii na suka ya nzela.,kende tii na suka ya nzela.,0,needs native review
+ev181,directions,Zando ezali wapi?,zando ezali wapi?,0,needs native review
+ev182,directions,Tokokoma ntango nini?,tokokoma ntango nini?,0,needs native review
+ev183,directions,Ndako na ngai ezali sima ya lopitalo.,ndako na ngai ezali sima ya lopitalo.,0,needs native review
+ev184,directions,Nakokende na banki lobi.,nakokende na banki lobi.,0,needs native review
+ev185,directions,Nakokende na eklezia lobi.,nakokende na eklezia lobi.,0,needs native review
+ev186,directions,Pesa ngai adresi na yo.,pesa ngai adresi na yo.,1,needs native review
+ev187,directions,Ezali mosika te.,ezali mosika te.,0,needs native review
+ev188,directions,Ndako ya leta ezali wapi?,ndako ya leta ezali wapi?,0,needs native review
+ev189,directions,Ekuke ezali na ngambo wana.,ekuke ezali na ngambo wana.,0,needs native review
+ev190,directions,Nakokende na biro lobi.,nakokende na biro lobi.,0,needs native review
+ev191,directions,Mata na etaje.,mata na etaje.,0,needs native review
+ev192,directions,Lakisa ngai nzela ya stade.,lakisa ngai nzela ya stade.,0,needs native review
+ev193,directions,Libongo ezali wapi?,libongo ezali wapi?,0,needs native review
+ev194,directions,Taksi ezali ntalo boni tii na Gombe?,taksi ezali ntalo boni tii na gombe?,0,needs native review
+ev195,directions,Kelasi ezali wapi?,kelasi ezali wapi?,0,needs native review
+ev196,directions,Lakisa ngai nzela ya restora.,lakisa ngai nzela ya restora.,0,needs native review
+ev197,directions,Adresi ezali na telefone na ngai.,adresi ezali na telefone na ngai.,0,needs native review
+ev198,directions,Ezali na ngambo mosusu ya nzela.,ezali na ngambo mosusu ya nzela.,0,needs native review
+ev199,directions,Nakokende na aeroporo lobi.,nakokende na aeroporo lobi.,0,needs native review
+ev200,directions,Ezali sima ya eklezia.,ezali sima ya eklezia.,0,needs native review
+ev201,directions,Lakisa ngai nzela ya posita.,lakisa ngai nzela ya posita.,1,needs native review
+ev202,directions,Esika ya bisi ezali wapi?,esika ya bisi ezali wapi?,0,needs native review
+ev203,directions,Nakokende na posita lobi.,nakokende na posita lobi.,0,needs native review
+ev204,directions,Tozali kotambola.,tozali kotambola.,0,needs native review
+ev205,directions,Tozali penepene ya ebale.,tozali penepene ya ebale.,0,needs native review
+ev206,directions,Lakisa ngai nzela ya biro.,lakisa ngai nzela ya biro.,0,needs native review
+ev207,directions,Nabungi nzela.,nabungi nzela.,1,needs native review
+ev208,directions,Nakokende na stade lobi.,nakokende na stade lobi.,0,needs native review
+ev209,directions,Nakokende na kelasi lobi.,nakokende na kelasi lobi.,0,needs native review
+ev210,directions,Nakomi.,nakomi.,0,needs native review
+ev211,directions,Nzela oyo ekei na zando?,nzela oyo ekei na zando?,1,needs native review
+ev212,directions,Stade ezali wapi?,stade ezali wapi?,0,needs native review
+ev213,directions,Farmasi ezali wapi?,farmasi ezali wapi?,0,needs native review
+ev214,directions,Kende liboso.,kende liboso.,0,needs native review
+ev215,directions,Lakisa ngai nzela ya zando.,lakisa ngai nzela ya zando.,0,needs native review
+ev216,directions,Nakomi penepene.,nakomi penepene.,0,needs native review
+ev217,directions,Baluka na loboko ya mobali.,baluka na loboko ya mobali.,0,needs native review
+ev218,directions,Aeroporo ezali wapi?,aeroporo ezali wapi?,0,needs native review
+ev219,directions,Esika ya kozwa bisi ezali wapi?,esika ya kozwa bisi ezali wapi?,0,needs native review
+ev220,directions,Nakokende na ndako ya leta lobi.,nakokende na ndako ya leta lobi.,0,needs native review
+ev221,directions,Keba na motuka!,keba na motuka!,0,needs native review
+ev222,directions,Ezali liboso ya kelasi.,ezali liboso ya kelasi.,0,needs native review
+ev223,directions,Eklezia ezali wapi?,eklezia ezali wapi?,0,needs native review
+ev224,directions,Ezali pembeni ya zando.,ezali pembeni ya zando.,0,needs native review
+ev225,directions,Nzela etondi na mituka.,nzela etondi na mituka.,0,needs native review
+ev226,directions,Nazali na nzela.,nazali na nzela.,0,needs native review
+ev227,directions,Tambwisa malembe.,tambwisa malembe.,0,needs native review
+ev228,directions,Lakisa ngai nzela ya lopitalo.,lakisa ngai nzela ya lopitalo.,0,needs native review
+ev229,directions,Lakisa ngai nzela ya banki.,lakisa ngai nzela ya banki.,0,needs native review
+ev230,directions,Nakokende na farmasi lobi.,nakokende na farmasi lobi.,0,needs native review
+ev231,directions,Nakokende na restora lobi.,nakokende na restora lobi.,0,needs native review
+ev232,directions,Lopitalo ezali wapi?,lopitalo ezali wapi?,0,needs native review
+ev233,directions,Nakokende na otele lobi.,nakokende na otele lobi.,0,needs native review
+ev234,directions,Nayei sikoyo.,nayei sikoyo.,0,needs native review
+ev235,directions,Baluka na loboko ya mwasi.,baluka na loboko ya mwasi.,0,needs native review
+ev236,directions,Nazali koluka lopitalo.,nazali koluka lopitalo.,1,needs native review
+ev237,directions,Zonga sima.,zonga sima.,0,needs native review
+ev238,directions,Restora ezali wapi?,restora ezali wapi?,0,needs native review
+ev239,directions,Lakisa ngai nzela ya libongo.,lakisa ngai nzela ya libongo.,0,needs native review
+ev240,directions,"Telema awa, nabondeli yo.","telema awa, nabondeli yo.",1,needs native review
+ev241,directions,Banki ezali wapi?,banki ezali wapi?,0,needs native review
+ev242,directions,Kokatisa nzela awa te.,kokatisa nzela awa te.,0,needs native review
+ev243,directions,Kamata taksi.,kamata taksi.,0,needs native review
+ev244,directions,Posita ezali wapi?,posita ezali wapi?,0,needs native review
+ev245,directions,Lakisa ngai nzela ya otele.,lakisa ngai nzela ya otele.,0,needs native review
+ev246,directions,Ezali penepene.,ezali penepene.,0,needs native review
+ev247,directions,Bisi oyo ekei wapi?,bisi oyo ekei wapi?,0,needs native review
+ev248,directions,Lakisa ngai nzela ya kelasi.,lakisa ngai nzela ya kelasi.,0,needs native review
+ev249,directions,Nakokende na zando lobi.,nakokende na zando lobi.,0,needs native review
+ev250,directions,Lakisa ngai nzela ya ndako ya leta.,lakisa ngai nzela ya ndako ya leta.,0,needs native review
+ev251,directions,Tika ngai awa.,tika ngai awa.,0,needs native review
+ev252,directions,Lakisa ngai nzela ya esika ya bisi.,lakisa ngai nzela ya esika ya bisi.,1,needs native review
+ev253,directions,Kamata bisi oyo ekei na Matete.,kamata bisi oyo ekei na matete.,0,needs native review
+ev254,directions,Na etaje ya mibale.,na etaje ya mibale.,0,needs native review
+ev255,directions,Lakisa ngai nzela ya farmasi.,lakisa ngai nzela ya farmasi.,0,needs native review
+ev256,numbers,Azali na mibu 71.,azali na mibu ntuku nsambo na moko.,0,needs native review
+ev257,numbers,Azali na mibu 41.,azali na mibu ntuku minei na moko.,0,needs native review
+ev258,numbers,Ntalo ezali 1200 FC.,ntalo ezali nkoto moko na nkama mibale falanga.,0,needs native review
+ev259,numbers,Azali na mibu 76.,azali na mibu ntuku nsambo na motoba.,0,needs native review
+ev260,numbers,Ndako na ngai ezali na nimero 101.,ndako na ngai ezali na nimero nkama moko na moko.,0,needs native review
+ev261,numbers,Azali na mibu 72.,azali na mibu ntuku nsambo na mibale.,1,needs native review
+ev262,numbers,Zela miniti 3.,zela miniti misato.,0,needs native review
+ev263,numbers,Azali na mibu 25.,azali na mibu ntuku mibale na mitano.,0,needs native review
+ev264,numbers,Pesa ngai kilo 1 ya fufu.,pesa ngai kilo moko ya fufu.,0,needs native review
+ev265,numbers,Azali na mibu 81.,azali na mibu ntuku mwambe na moko.,0,needs native review
+ev266,numbers,Azali na mibu 83.,azali na mibu ntuku mwambe na misato.,0,needs native review
+ev267,numbers,Zela miniti 30.,zela miniti ntuku misato.,1,needs native review
+ev268,numbers,Kelasi ezali na bana 28.,kelasi ezali na bana ntuku mibale na mwambe.,0,needs native review
+ev269,numbers,Ezali $1.,ezali moko. dolare,0,needs native review
+ev270,numbers,Ntalo ezali 3000 FC.,ntalo ezali nkoto misato falanga.,0,needs native review
+ev271,numbers,Tozali bato 5.,tozali bato mitano.,0,needs native review
+ev272,numbers,Kelasi ezali na bana 35.,kelasi ezali na bana ntuku misato na mitano.,0,needs native review
+ev273,numbers,Pesa ngai kilo 2 ya nyama.,pesa ngai kilo mibale ya nyama.,0,needs native review
+ev274,numbers,Zela miniti 10.,zela miniti zomi.,1,needs native review
+ev275,numbers,Nimero na ngai ezali 0976655443.,nimero na ngai ezali zelo libwa nsambo motoba motoba mitano mitano minei minei misato.,0,needs native review
+ev276,numbers,Ndako na ngai ezali na nimero 3.,ndako na ngai ezali na nimero misato.,0,needs native review
+ev277,numbers,Nimero na ngai ezali 0823344556.,nimero na ngai ezali zelo mwambe mibale misato misato minei minei mitano mitano motoba.,0,needs native review
+ev278,numbers,Zela miniti 20.,zela miniti ntuku mibale.,0,needs native review
+ev279,numbers,Ezali $10.,ezali zomi. dolare,0,needs native review
+ev280,numbers,Zela miniti 15.,zela miniti zomi na mitano.,0,needs native review
+ev281,numbers,Zela miniti 5.,zela miniti mitano.,0,needs native review
+ev282,numbers,Ntalo ezali 1000 FC.,ntalo ezali nkoto moko falanga.,0,needs native review
+ev283,numbers,Kelasi ezali na bana 49.,kelasi ezali na bana ntuku minei na libwa.,0,needs native review
+ev284,numbers,Ezali $100.,ezali nkama moko. dolare,0,needs native review
+ev285,numbers,Ntalo ezali 500 FC.,ntalo ezali nkama mitano falanga.,0,needs native review
+ev286,numbers,Lisano esilaki 4 na 2.,lisano esilaki minei na mibale.,0,needs native review
+ev287,numbers,Ezali $50.,ezali ntuku mitano. dolare,0,needs native review
+ev288,numbers,Ezali $5.,ezali mitano. dolare,0,needs native review
+ev289,numbers,Kelasi ezali na bana 52.,kelasi ezali na bana ntuku mitano na mibale.,1,needs native review
+ev290,numbers,Ntalo ezali 50000 FC.,ntalo ezali nkoto ntuku mitano falanga.,0,needs native review
+ev291,numbers,Nimero na ngai ezali 0851122334.,nimero na ngai ezali zelo mwambe mitano moko moko mibale mibale misato misato minei.,0,needs native review
+ev292,numbers,Ezali $15.,ezali zomi na mitano. dolare,0,needs native review
+ev293,numbers,Tozali bato 3.,tozali bato misato.,0,needs native review
+ev294,numbers,Lisano esilaki 3 na 0.,lisano esilaki misato na zelo.,0,needs native review
+ev295,numbers,Pesa ngai kilo 2 ya mbala.,pesa ngai kilo mibale ya mbala.,0,needs native review
+ev296,numbers,Azali na mibu 49.,azali na mibu ntuku minei na libwa.,0,needs native review
+ev297,numbers,Lisano esilaki 0 na 0.,lisano esilaki zelo na zelo.,0,needs native review
+ev298,numbers,Tozali bato 10.,tozali bato zomi.,0,needs native review
+ev299,numbers,Tozali bato 9.,tozali bato libwa.,0,needs native review
+ev300,numbers,Ntalo ezali 2500 FC.,ntalo ezali nkoto mibale na nkama mitano falanga.,0,needs native review
+ev301,numbers,Nimero na ngai ezali 0812345678.,nimero na ngai ezali zelo mwambe moko mibale misato minei mitano motoba nsambo mwambe.,0,needs native review
+ev302,numbers,Ndako na ngai ezali na nimero 48.,ndako na ngai ezali na nimero ntuku minei na mwambe.,0,needs native review
+ev303,numbers,Nabotamaki na mobu 2001.,nabotamaki na mobu nkoto mibale na moko.,0,needs native review
+ev304,numbers,Ntalo ezali 15000 FC.,ntalo ezali nkoto zomi na mitano falanga.,0,needs native review
+ev305,numbers,Ezali $2.,ezali mibale. dolare,0,needs native review
+ev306,numbers,Pesa ngai kilo 2 ya sukali.,pesa ngai kilo mibale ya sukali.,1,needs native review
+ev307,numbers,Kelasi ezali na bana 46.,kelasi ezali na bana ntuku minei na motoba.,1,needs native review
+ev308,numbers,Ndako na ngai ezali na nimero 25.,ndako na ngai ezali na nimero ntuku mibale na mitano.,0,needs native review
+ev309,numbers,Azali na mibu 73.,azali na mibu ntuku nsambo na misato.,0,needs native review
+ev310,numbers,Nabotamaki na mobu 2010.,nabotamaki na mobu nkoto mibale na zomi.,0,needs native review
+ev311,numbers,Ntalo ezali 750 FC.,ntalo ezali nkama nsambo na ntuku mitano falanga.,0,needs native review
+ev312,numbers,Ntalo ezali 1500 FC.,ntalo ezali nkoto moko na nkama mitano falanga.,0,needs native review
+ev313,numbers,Nimero na ngai ezali 0997654321.,nimero na ngai ezali zelo libwa libwa nsambo motoba mitano minei misato mibale moko.,0,needs native review
+ev314,numbers,Kelasi ezali na bana 38.,kelasi ezali na bana ntuku misato na mwambe.,0,needs native review
+ev315,numbers,Azali na mibu 74.,azali na mibu ntuku nsambo na minei.,0,needs native review
+ev316,numbers,Tozali bato 6.,tozali bato motoba.,0,needs native review
+ev317,numbers,Azali na mibu 10.,azali na mibu zomi.,0,needs native review
+ev318,numbers,Pesa ngai kilo 3 ya loso.,pesa ngai kilo misato ya loso.,0,needs native review
+ev319,numbers,Kelasi ezali na bana 58.,kelasi ezali na bana ntuku mitano na mwambe.,0,needs native review
+ev320,numbers,Lisano esilaki 1 na 1.,lisano esilaki moko na moko.,0,needs native review
+ev321,numbers,Ndako na ngai ezali na nimero 7.,ndako na ngai ezali na nimero nsambo.,0,needs native review
+ev322,numbers,Kelasi ezali na bana 42.,kelasi ezali na bana ntuku minei na mibale.,0,needs native review
+ev323,numbers,Tozali bato 11.,tozali bato zomi na moko.,0,needs native review
+ev324,numbers,Nabotamaki na mobu 2024.,nabotamaki na mobu nkoto mibale na ntuku mibale na minei.,0,needs native review
+ev325,numbers,Nabotamaki na mobu 1998.,nabotamaki na mobu nkoto moko na nkama libwa na ntuku libwa na mwambe.,0,needs native review
+ev326,numbers,Azali na mibu 26.,azali na mibu ntuku mibale na motoba.,0,needs native review
+ev327,numbers,Ntalo ezali 4500 FC.,ntalo ezali nkoto minei na nkama mitano falanga.,0,needs native review
+ev328,numbers,Tozali bato 4.,tozali bato minei.,0,needs native review
+ev329,numbers,Tozali bato 7.,tozali bato nsambo.,0,needs native review
+ev330,numbers,Ntalo ezali 25000 FC.,ntalo ezali nkoto ntuku mibale na mitano falanga.,0,needs native review
+ev331,numbers,Tozali bato 2.,tozali bato mibale.,1,needs native review
+ev332,numbers,Ntalo ezali 20000 FC.,ntalo ezali nkoto ntuku mibale falanga.,0,needs native review
+ev333,numbers,Tozali bato 12.,tozali bato zomi na mibale.,0,needs native review
+ev334,numbers,Azali na mibu 14.,azali na mibu zomi na minei.,0,needs native review
+ev335,numbers,Ndako na ngai ezali na nimero 230.,ndako na ngai ezali na nimero nkama mibale na ntuku misato.,0,needs native review
+ev336,numbers,Ntalo ezali 7500 FC.,ntalo ezali nkoto nsambo na nkama mitano falanga.,0,needs native review
+ev337,numbers,Tozali bato 8.,tozali bato mwambe.,0,needs native review
+ev338,numbers,Zela miniti 2.,zela miniti mibale.,0,needs native review
+ev339,numbers,Kelasi ezali na bana 44.,kelasi ezali na bana ntuku minei na minei.,0,needs native review
+ev340,numbers,Kelasi ezali na bana 54.,kelasi ezali na bana ntuku mitano na minei.,1,needs native review
+ev341,family,Bana balingaka kobina.,bana balingaka kobina.,0,needs native review
+ev342,family,Akokende na lopitalo.,akokende na lopitalo.,0,needs native review
+ev343,family,Tata akozonga na mpokwa.,tata akozonga na mpokwa.,1,needs native review
+ev344,family,Ozali na bandeko boni?,ozali na bandeko boni?,0,needs native review
+ev345,family,Tata na ngai akei na zando.,tata na ngai akei na zando.,0,needs native review
+ev346,family,Bana na yo bazali boni?,bana na yo bazali boni?,0,needs native review
+ev347,family,Tokokende kotala koko lobi.,tokokende kotala koko lobi.,0,needs native review
+ev348,family,Ozali na bana?,ozali na bana?,0,needs native review
+ev349,family,Yaya na ngai azali kopema.,yaya na ngai azali kopema.,0,needs native review
+ev350,family,Yaya na ngai azali kotanga buku.,yaya na ngai azali kotanga buku.,0,needs native review
+ev351,family,Nalingi libota na ngai mingi.,nalingi libota na ngai mingi.,1,needs native review
+ev352,family,Mama na ngai akoya lobi.,mama na ngai akoya lobi.,0,needs native review
+ev353,family,Koko na ngai azali kosala.,koko na ngai azali kosala.,0,needs native review
+ev354,family,Nazali mwana ya liboso.,nazali mwana ya liboso.,0,needs native review
+ev355,family,Mobali na ngai alingi kolia.,mobali na ngai alingi kolia.,0,needs native review
+ev356,family,Mwana na ngai alingi kolia.,mwana na ngai alingi kolia.,0,needs native review
+ev357,family,Leki na ngai alingi kolia.,leki na ngai alingi kolia.,0,needs native review
+ev358,family,Noko na ngai azali na ndako.,noko na ngai azali na ndako.,0,needs native review
+ev359,family,Mama na ngai azali na ndako.,mama na ngai azali na ndako.,0,needs native review
+ev360,family,Tata na ngai abandaki mosala na ntongo.,tata na ngai abandaki mosala na ntongo.,1,needs native review
+ev361,family,Leki na ngai akoya lobi.,leki na ngai akoya lobi.,0,needs native review
+ev362,family,Mobali na ngai akoya lobi.,mobali na ngai akoya lobi.,0,needs native review
+ev363,family,Mwana na ngai abotamaki mbula eleki.,mwana na ngai abotamaki mbula eleki.,0,needs native review
+ev364,family,Mwana na ngai akei na zando.,mwana na ngai akei na zando.,0,needs native review
+ev365,family,Leki na ngai ya mwasi azali na kelasi.,leki na ngai ya mwasi azali na kelasi.,0,needs native review
+ev366,family,Mwasi na ngai akoya lobi.,mwasi na ngai akoya lobi.,0,needs native review
+ev367,family,Tokolia elongo na libota lobi.,tokolia elongo na libota lobi.,0,needs native review
+ev368,family,Libota na ngai ezali monene.,libota na ngai ezali monene.,0,needs native review
+ev369,family,Nazali mwana ya suka.,nazali mwana ya suka.,0,needs native review
+ev370,family,Mwana na ngai ya mobali azali kotambola sikoyo.,mwana na ngai ya mobali azali kotambola sikoyo.,1,needs native review
+ev371,family,Mwana azali kolela.,mwana azali kolela.,0,needs native review
+ev372,family,Mwana na ngai azali na Kinshasa.,mwana na ngai azali na kinshasa.,0,needs native review
+ev373,family,Tata na ngai azali kosala.,tata na ngai azali kosala.,0,needs native review
+ev374,family,Yaya na ngai akei na zando.,yaya na ngai akei na zando.,0,needs native review
+ev375,family,Mama alambi madesu.,mama alambi madesu.,0,needs native review
+ev376,family,Noko na ngai azali kopema.,noko na ngai azali kopema.,0,needs native review
+ev377,family,Libala na bango ezali poso ekoya.,libala na bango ezali poso ekoya.,0,needs native review
+ev378,family,Tozali kozela mwana ya sika.,tozali kozela mwana ya sika.,0,needs native review
+ev379,family,Mwasi na ngai azali kopema.,mwasi na ngai azali kopema.,1,needs native review
+ev380,family,Mwasi na ngai azali kosala.,mwasi na ngai azali kosala.,0,needs native review
+ev381,family,Ndeko na ngai ya mobali afandi na Lubumbashi.,ndeko na ngai ya mobali afandi na lubumbashi.,0,needs native review
+ev382,family,Koko na ngai azali mobange.,koko na ngai azali mobange.,0,needs native review
+ev383,family,Koko na ngai ya mwasi afandi na mboka.,koko na ngai ya mwasi afandi na mboka.,0,needs native review
+ev384,family,Yaya na ngai abali.,yaya na ngai abali.,0,needs native review
+ev385,family,Mobali na ngai akei na zando.,mobali na ngai akei na zando.,0,needs native review
+ev386,family,Bana nyonso bakei na kelasi.,bana nyonso bakei na kelasi.,0,needs native review
+ev387,family,Mwasi na ngai azali na ndako.,mwasi na ngai azali na ndako.,0,needs native review
+ev388,family,Tata na ngai azali monganga.,tata na ngai azali monganga.,0,needs native review
+ev389,family,Mwasi na ngai azali kolamba.,mwasi na ngai azali kolamba.,0,needs native review
+ev390,family,Ndeko na ngai azali kobela.,ndeko na ngai azali kobela.,0,needs native review
+ev391,family,Mwana na ngai azali kolala.,mwana na ngai azali kolala.,0,needs native review
+ev392,family,Ndeko na ngai azali kosala.,ndeko na ngai azali kosala.,0,needs native review
+ev393,family,Ndeko na ngai akei na zando.,ndeko na ngai akei na zando.,0,needs native review
+ev394,family,Mwana na ngai akoya lobi.,mwana na ngai akoya lobi.,0,needs native review
+ev395,family,Noko na ngai alingi kolia.,noko na ngai alingi kolia.,0,needs native review
+ev396,family,Bazali kobongisa libala.,bazali kobongisa libala.,0,needs native review
+ev397,family,"Bana, boya kolia!","bana, boya kolia!",0,needs native review
+ev398,family,Noko na ngai akoya lobi.,noko na ngai akoya lobi.,0,needs native review
+ev399,family,Ndeko na ngai azali kopema.,ndeko na ngai azali kopema.,0,needs native review
+ev400,family,Koko na ngai azali na ndako.,koko na ngai azali na ndako.,0,needs native review
+ev401,family,Mobali na ngai azali na mosala.,mobali na ngai azali na mosala.,0,needs native review
+ev402,family,Mwana na ngai ya mwasi azali koloba mingi.,mwana na ngai ya mwasi azali koloba mingi.,0,needs native review
+ev403,family,Tata na ngai azali na ndako.,tata na ngai azali na ndako.,0,needs native review
+ev404,family,Mobali na ngai azali na ndako.,mobali na ngai azali na ndako.,0,needs native review
+ev405,family,Yaya na ngai alingi kolia.,yaya na ngai alingi kolia.,0,needs native review
+ev406,family,Noko na ngai ayei kotala biso.,noko na ngai ayei kotala biso.,0,needs native review
+ev407,family,Mama na ngai alingi kolia.,mama na ngai alingi kolia.,0,needs native review
+ev408,family,Mama na ngai azali kosala.,mama na ngai azali kosala.,1,needs native review
+ev409,family,Nazali na bana misato.,nazali na bana misato.,0,needs native review
+ev410,family,Yaya na ngai azali na ndako.,yaya na ngai azali na ndako.,0,needs native review
+ev411,family,Koko na ngai alingi kolia.,koko na ngai alingi kolia.,0,needs native review
+ev412,family,Pesa mwana mai.,pesa mwana mai.,0,needs native review
+ev413,family,Koko na ngai azali kopema.,koko na ngai azali kopema.,0,needs native review
+ev414,family,Leki na ngai alingaka mizike.,leki na ngai alingaka mizike.,0,needs native review
+ev415,family,Bana bazali kosakana libanda.,bana bazali kosakana libanda.,1,needs native review
+ev416,family,Mama na ngai azali molakisi.,mama na ngai azali molakisi.,0,needs native review
+ev417,family,Mobali na ngai alingi bana mingi.,mobali na ngai alingi bana mingi.,0,needs native review
+ev418,family,Leki na ngai azali na Kinshasa.,leki na ngai azali na kinshasa.,0,needs native review
+ev419,family,Tata alingaka koyoka nsango.,tata alingaka koyoka nsango.,1,needs native review
+ev420,family,Tata na ngai azali na Kinshasa.,tata na ngai azali na kinshasa.,0,needs native review
+ev421,time,Ngonga boni sikoyo?,ngonga boni sikoyo?,0,needs native review
+ev422,time,Lelo ezali mokolo ya mibale.,lelo ezali mokolo ya mibale.,0,needs native review
+ev423,time,Tokokutana na 8h30.,tokokutana na ngonga mwambe na ndambo.,0,needs native review
+ev424,time,Lelo ezali eyenga.,lelo ezali eyenga.,0,needs native review
+ev425,time,Lelo na butu.,lelo na butu.,0,needs native review
+ev426,time,Mosala ebandi na 7h15.,mosala ebandi na ngonga nsambo na miniti zomi na mitano.,1,needs native review
+ev427,time,Mosala ebandaka ngonga boni?,mosala ebandaka ngonga boni?,0,needs native review
+ev428,time,Nakobima na ntongo makasi.,nakobima na ntongo makasi.,0,needs native review
+ev429,time,Ezali ngonga 7.,ezali ngonga nsambo.,0,needs native review
+ev430,time,Ntango ya kolia ekoki.,ntango ya kolia ekoki.,0,needs native review
+ev431,time,Ntango ekoki.,ntango ekoki.,0,needs native review
+ev432,time,Lelo moi ezali makasi.,lelo mwa ezali makasi.,0,needs native review
+ev433,time,Lobi na mpokwa.,lobi na mpokwa.,0,needs native review
+ev434,time,Tokolia na midi.,tokolia na midi.,0,needs native review
+ev435,time,Na butu malili ezali.,na butu malili ezali.,0,needs native review
+ev436,time,Mokolo nyonso nalamukaka na ntongo.,mokolo nyonso nalamukaka na ntongo.,0,needs native review
+ev437,time,Bonane ekomi penepene.,bonane ekomi penepene.,0,needs native review
+ev438,time,Mosala ebandi na 12h40.,mosala ebandi na ngonga zomi na mibale na miniti ntuku minei.,0,needs native review
+ev439,time,Tokokutana na 12h30.,tokokutana na ngonga zomi na mibale na ndambo.,1,needs native review
+ev440,time,Mokolo ya mposo tokopema.,mokolo ya mposo tokopema.,1,needs native review
+ev441,time,Kozela ntango molai te.,kozela ntango molai te.,0,needs native review
+ev442,time,Ezali ngonga 2.,ezali ngonga mibale.,0,needs native review
+ev443,time,Tokokutana na 5h30.,tokokutana na ngonga mitano na ndambo.,0,needs native review
+ev444,time,Mbula ezali kobeta.,mbula ezali kobeta.,0,needs native review
+ev445,time,Kelasi esilaka ngonga boni?,kelasi esilaka ngonga boni?,0,needs native review
+ev446,time,Ezali ngonga 5.,ezali ngonga mitano.,0,needs native review
+ev447,time,Lelo ezali mposo.,lelo ezali mposo.,0,needs native review
+ev448,time,Mosala ebandi na 5h25.,mosala ebandi na ngonga mitano na miniti ntuku mibale na mitano.,0,needs native review
+ev449,time,Mosala ebandi na 8h45.,mosala ebandi na ngonga mwambe na miniti ntuku minei na mitano.,0,needs native review
+ev450,time,Lelo ezali mokolo nini?,lelo ezali mokolo nini?,0,needs native review
+ev451,time,Ngonga boni?,ngonga boni?,0,needs native review
+ev452,time,Ezali ngonga 3.,ezali ngonga misato.,0,needs native review
+ev453,time,Tokokutana mokolo ya misato.,tokokutana mokolo ya misato.,0,needs native review
+ev454,time,Lobi na ntongo makasi.,lobi na ntongo makasi.,0,needs native review
+ev455,time,Nakozela yo tii na midi.,nakozela yo tii na midi.,0,needs native review
+ev456,time,Tokokende sikoyo.,tokokende sikoyo.,0,needs native review
+ev457,time,Mosala ebandi na 11h05.,mosala ebandi na ngonga zomi na moko na miniti mitano.,1,needs native review
+ev458,time,Ezali ngonga 12.,ezali ngonga zomi na mibale.,0,needs native review
+ev459,time,Okoya ntango nini?,okoya ntango nini?,0,needs native review
+ev460,time,Banda kala nayoki yo te.,banda kala nayoki yo te.,0,needs native review
+ev461,time,Ezali ngonga 10.,ezali ngonga zomi.,0,needs native review
+ev462,time,Tokokutana mokolo ya yambo.,tokokutana mokolo ya yambo.,1,needs native review
+ev463,time,Lelo ezali mokolo ya yambo.,lelo ezali mokolo ya yambo.,0,needs native review
+ev464,time,Na eyenga tokendaka kotala libota.,na eyenga tokendaka kotala libota.,0,needs native review
+ev465,time,Lelo ezali mokolo ya misato.,lelo ezali mokolo ya misato.,0,needs native review
+ev466,time,Ntango ya kolala ekoki.,ntango ya kolala ekoki.,0,needs native review
+ev467,time,Mosala ebandi na 10h20.,mosala ebandi na ngonga zomi na miniti ntuku mibale.,0,needs native review
+ev468,time,Ezali ngonga 9.,ezali ngonga libwa.,0,needs native review
+ev469,time,Tokokutana mokolo ya mitano.,tokokutana mokolo ya mitano.,1,needs native review
+ev470,time,Nazali na ntango mingi te.,nazali na ntango mingi te.,1,needs native review
+ev471,time,Nakosala yango nsima.,nakosala yango nsima.,0,needs native review
+ev472,time,Tokokutana na 11h30.,tokokutana na ngonga zomi na moko na ndambo.,0,needs native review
+ev473,time,Mbula ekobeta lelo.,mbula ekobeta lelo.,0,needs native review
+ev474,time,Tokokutana na 3h30.,tokokutana na ngonga misato na ndambo.,0,needs native review
+ev475,time,Poso oyo nazali na mosala mingi.,poso oyo nazali na mosala mingi.,0,needs native review
+ev476,time,Ezali ngonga 8.,ezali ngonga mwambe.,0,needs native review
+ev477,time,Nayei noki.,nayei noki.,0,needs native review
+ev478,time,Ezali ngonga 1.,ezali ngonga moko.,0,needs native review
+ev479,time,Tokokutana na 7h30.,tokokutana na ngonga nsambo na ndambo.,0,needs native review
+ev480,time,Lobi eleki nazalaki na mosala.,lobi eleki nazalaki na mosala.,0,needs native review
+ev481,time,Tokokutana na 1h30.,tokokutana na ngonga moko na ndambo.,0,needs native review
+ev482,time,Ezali ngonga 6.,ezali ngonga motoba.,0,needs native review
+ev483,time,Ezali ngonga 11.,ezali ngonga zomi na moko.,0,needs native review
+ev484,time,Tokokutana na 9h30.,tokokutana na ngonga libwa na ndambo.,1,needs native review
+ev485,time,Mobu oyo eleki noki.,mobu oyo eleki noki.,0,needs native review
+ev486,time,Nzela eumeli mingi.,nzela eumeli mingi.,0,needs native review
+ev487,time,Mosala ebandi na 9h10.,mosala ebandi na ngonga libwa na miniti zomi.,0,needs native review
+ev488,time,Tozali na mikolo mibale ya kopema.,tozali na mikolo mibale ya kopema.,0,needs native review
+ev489,time,Tokokutana mokolo ya mibale.,tokokutana mokolo ya mibale.,0,needs native review
+ev490,time,Tokokutana na 10h30.,tokokutana na ngonga zomi na ndambo.,0,needs native review
+ev491,time,Tokokutana na 2h30.,tokokutana na ngonga mibale na ndambo.,0,needs native review
+ev492,time,Poso ekoya nakokende na mboka.,poso ekoya nakokende na mboka.,0,needs native review
+ev493,time,Tokokutana mokolo ya minei.,tokokutana mokolo ya minei.,0,needs native review
+ev494,time,Lobi ezali eyenga.,lobi ezali eyenga.,0,needs native review
+ev495,time,Lelo ezali mokolo ya mitano.,lelo ezali mokolo ya mitano.,0,needs native review
+ev496,time,Mosala ebandi na 6h50.,mosala ebandi na ngonga motoba na miniti ntuku mitano.,0,needs native review
+ev497,time,Lelo ezali mokolo ya minei.,lelo ezali mokolo ya minei.,1,needs native review
+ev498,time,Na butu nalalaka noki.,na butu nalalaka noki.,0,needs native review
+ev499,time,Ntango eleki noki.,ntango eleki noki.,0,needs native review
+ev500,time,Ezali ngonga 4.,ezali ngonga minei.,0,needs native review
