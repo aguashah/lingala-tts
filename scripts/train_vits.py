@@ -1,0 +1,212 @@
+"""Step 5b - fine-tune Coqui `tts_models/lin/openbible/vits` (CC-BY-SA-4.0) on the mix.
+
+Resumable: pulls runs/vits_5b from the private HF repo if present, pushes the newest
+checkpoint every 30 min, stops cleanly before the Kaggle session limit or when the
+GPU-hour budget (train_vits.max_gpu_hours, tracked in gpu_hours.json) is used up.
+
+    python scripts/train_vits.py                    # Kaggle / Colab (GPU)
+    python scripts/train_vits.py --smoke --max-steps 20 --no-hub   # local CPU smoke test
+"""
+
+from __future__ import annotations
+
+import os
+import time
+import zipfile
+from pathlib import Path
+
+from lingala_tts.config import base_parser, load_config
+
+STAGE = "vits_5b"
+TEST_SENTENCES = [
+    ["mbote, ozali malamu?"],
+    ["ntalo ya mampa ezali boni lelo na zando?"],
+    ["kende liboso, sima baluka na loboko ya mobali."],
+    ["tata na ngai azali kosala na biro mokolo nyonso."],
+]
+
+
+def fetch_base(url: str, dest: Path) -> tuple[Path, Path]:
+    """Download + unzip the Coqui openbible checkpoint (GitHub release asset)."""
+    dest.mkdir(parents=True, exist_ok=True)
+    ckpt = next(dest.rglob("model_file.pth"), None)
+    if ckpt is None:
+        import requests
+
+        zpath = dest / "base.zip"
+        with requests.get(url, stream=True, timeout=120) as r:
+            r.raise_for_status()
+            with open(zpath, "wb") as f:
+                for chunk in r.iter_content(1 << 20):
+                    f.write(chunk)
+        with zipfile.ZipFile(zpath) as z:
+            z.extractall(dest)
+        zpath.unlink()
+        ckpt = next(dest.rglob("model_file.pth"))
+    return ckpt, ckpt.parent / "config.json"
+
+
+def lala_formatter(root_path, meta_file, **kwargs):
+    items = []
+    with open(os.path.join(root_path, meta_file), encoding="utf-8") as f:
+        for line in f:
+            path, _, text = line.rstrip("\n").partition("|")
+            if path and text:
+                items.append(
+                    {
+                        "text": text,
+                        "audio_file": path,
+                        "speaker_name": "lala",
+                        "root_path": root_path,
+                        "audio_unique_name": Path(path).stem,
+                    }
+                )
+    return items
+
+
+def build_config(base_cfg: Path, cfg: dict, out: Path, smoke: bool):
+    from TTS.config.shared_configs import BaseDatasetConfig
+    from TTS.tts.configs.vits_config import VitsConfig
+
+    tv = cfg["train_vits"]
+    c = VitsConfig()
+    c.load_json(str(base_cfg))
+    man = str(Path(cfg["paths"]["manifests"]).resolve())
+    c.datasets = [
+        BaseDatasetConfig(
+            formatter="ljspeech",
+            path=man,
+            meta_file_train="train.csv",
+            meta_file_val="val.csv",
+            language="ln",
+        )
+    ]
+    c.output_path = str(out)
+    c.run_name = STAGE
+    c.batch_size = 2 if smoke else tv["batch_size"]
+    c.eval_batch_size = 2 if smoke else tv["eval_batch_size"]
+    c.num_loader_workers = 0 if smoke else tv["num_loader_workers"]
+    c.num_eval_loader_workers = 0 if smoke else 1
+    c.epochs = tv["epochs"]
+    c.lr_gen = tv["lr_gen"]
+    c.lr_disc = tv["lr_disc"]
+    c.mixed_precision = (not smoke) and tv["mixed_precision"]
+    c.save_step = 10 if smoke else tv["save_step"]
+    c.save_n_checkpoints = 2
+    c.save_on_interrupt = False  # we save + push ourselves before stopping
+    c.print_step = 5 if smoke else 50
+    c.run_eval = not smoke
+    c.test_delay_epochs = 0 if smoke else 1
+    c.test_sentences = TEST_SENTENCES
+    c.min_audio_len = int(cfg["clean"]["min_sec"] * 22050)
+    c.max_audio_len = int(cfg["clean"]["max_sec"] * 22050)
+    c.max_text_len = 400
+    c.text_cleaner = "multilingual_cleaners"  # NFC + lowercase only; lingala_text did the rest
+    c.dashboard_logger = "tensorboard"
+    return c
+
+
+def main() -> None:
+    p = base_parser(__doc__)
+    p.add_argument("--smoke", action="store_true", help="CPU, tiny batches, no eval")
+    p.add_argument("--max-steps", type=int, default=None)
+    p.add_argument("--no-hub", action="store_true")
+    a = p.parse_args()
+    cfg = load_config(a.config, a.overrides)
+    tv, hub = cfg["train_vits"], cfg["hub"]
+    runs = Path(cfg["paths"]["runs"]).resolve()
+    use_hub = not a.no_hub
+
+    budget_h = tv["max_gpu_hours"]
+    if use_hub:
+        from hub_sync import ensure_repo, stage_hours
+
+        ensure_repo(hub["checkpoint_repo"])
+        used = stage_hours(hub["checkpoint_repo"], STAGE)
+        print(f"[5b] GPU budget: {used:.2f}/{budget_h} h used")
+        if used >= budget_h:
+            from hub_sync import pull_run
+
+            pull_run(hub["checkpoint_repo"], STAGE, runs / "_hub")  # so export/eval can run
+            print("[5b] budget exhausted - pulled the final checkpoint, nothing to train")
+            return
+        budget_h -= used
+    session_limit_s = min(tv["session_max_hours"], budget_h) * 3600
+
+    from trainer import Trainer, TrainerArgs
+    from TTS.tts.datasets import load_tts_samples
+    from TTS.tts.models.vits import Vits
+    from TTS.tts.utils.text.tokenizer import TTSTokenizer
+    from TTS.utils.audio import AudioProcessor
+
+    run_dir = None
+    if use_hub:
+        from hub_sync import pull_run
+
+        run_dir = pull_run(hub["checkpoint_repo"], STAGE, runs / "_hub")
+    args = TrainerArgs()
+    if run_dir is not None and (run_dir / "config.json").exists():
+        print(f"[5b] resuming from hub checkpoint in {run_dir}")
+        args.continue_path = str(run_dir)
+        from TTS.tts.configs.vits_config import VitsConfig
+
+        config = VitsConfig()
+        config.load_json(str(run_dir / "config.json"))
+        out_dir = run_dir
+    else:
+        ckpt, base_cfg = fetch_base(tv["base_url"], runs / "base_openbible")
+        config = build_config(base_cfg, cfg, runs, a.smoke)
+        args.restore_path = str(ckpt)
+        out_dir = runs
+
+    ap = AudioProcessor.init_from_config(config)
+    tokenizer, config = TTSTokenizer.init_from_config(config)
+    train, val = load_tts_samples(config.datasets, eval_split=True, formatter=lala_formatter)
+    model = Vits(config, ap, tokenizer, speaker_manager=None)
+
+    t0 = time.time()
+    pusher = None
+
+    def on_step_end(trainer):
+        steps = trainer.total_steps_done
+        over_time = time.time() - t0 > session_limit_s
+        over_steps = a.max_steps is not None and steps >= a.max_steps
+        if over_time or over_steps:
+            print(f"[5b] stopping at step {steps} ({'time' if over_time else 'max-steps'})", flush=True)
+            trainer.save_checkpoint()
+            if pusher:
+                pusher.stop()
+            _ledger()
+            raise KeyboardInterrupt
+
+    def _ledger():
+        if use_hub and not a.smoke:
+            from hub_sync import ledger_add
+
+            ledger_add(
+                hub["checkpoint_repo"], STAGE, (time.time() - t0) / 3600, gpu=os.environ.get("GPU_NAME", "")
+            )
+
+    trainer = Trainer(
+        args,
+        config,
+        str(out_dir),
+        model=model,
+        train_samples=train,
+        eval_samples=val,
+        callbacks={"on_train_step_end": on_step_end},
+    )
+    if use_hub:
+        from hub_sync import HubPusher
+
+        pusher = HubPusher(
+            hub["checkpoint_repo"], Path(trainer.output_path), STAGE, hub["push_every_minutes"]
+        ).start()
+    trainer.fit()  # exits the process itself on stop (Coqui calls os._exit)
+    if pusher:
+        pusher.stop()
+    _ledger()
+
+
+if __name__ == "__main__":
+    main()
