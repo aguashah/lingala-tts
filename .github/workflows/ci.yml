@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - name: Install (locked; core + audio + dev, no GPU / training deps)
+        run: uv sync --locked --extra dev --extra audio
+      - name: Ruff
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Pytest
+        run: uv run pytest -q
+      - name: Eval set is reproducible
+        run: |
+          uv run python scripts/make_eval_set.py
+          git diff --exit-code eval/sentences.csv
+      - name: Notebooks are up to date
+        run: |
+          uv run python notebooks/build_notebooks.py
+          git diff --exit-code notebooks/

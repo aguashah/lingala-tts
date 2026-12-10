@@ -1,0 +1,139 @@
+# Single config for the whole pipeline. Every script takes --config (default: config.yaml)
+# and optional --set key.sub=value overrides, e.g. --set clean.snr_min_db=20
+
+paths:
+  data: data                 # gitignored, never commit audio
+  raw: data/raw
+  clean: data/clean
+  manifests: data/manifests
+  review: review             # borderline transcripts for human review (committed)
+  runs: runs                 # training outputs (gitignored)
+  exports: exports           # ONNX etc. (gitignored)
+
+hub:
+  # Private HF model repo for checkpoints and resume. Create it once (private).
+  checkpoint_repo: aguashah/lingala-tts-checkpoints
+  push_every_minutes: 30
+
+sources:
+  bibletts:
+    enabled: true
+    kind: openslr
+    urls:
+      - https://openslr.elda.org/resources/129/lingala.tgz   # EU mirror
+      - https://openslr.trmal.net/resources/129/lingala.tgz
+    license: CC-BY-SA-4.0
+    domain: bible
+    speaker: bibletts_lin
+  waxal:
+    enabled: true
+    kind: hf
+    repo: google/WaxalNLP
+    config: lin_asr
+    splits: [train]          # validation/test never used for training
+    text_field: transcription
+    license: CC-BY-SA-4.0
+    domain: conversational
+  afrivoice:
+    enabled: true
+    kind: hf
+    repo: DigitalUmuganda/Afrivoice
+    config: null             # filtered to language == ln at ingest
+    language_filter: {field: language, value: ln}
+    splits: [train]
+    text_field: transcription
+    license: CC-BY-4.0
+    domain: conversational
+  fleurs:
+    enabled: true
+    kind: hf
+    repo: google/fleurs
+    config: ln_cd
+    splits: [train]
+    text_field: raw_transcription
+    license: CC-BY-4.0
+    domain: conversational
+
+subset:
+  # Smoke test / quick runs: cap total hours per source (null = everything)
+  max_hours_per_source: null
+  seed: 13
+
+clean:
+  sample_rate: 22050
+  target_lufs: -23.0
+  peak_limit: 0.97
+  min_sec: 1.0
+  max_sec: 15.0
+  vad_aggressiveness: 2      # webrtcvad 0-3
+  vad_pad_ms: 120
+  snr_min_db: 15.0           # estimated SNR; below = noisy/music, drop
+  max_voiced_ratio: 0.995    # near-100% "voiced" for long clips = likely music bed
+  dedupe: true
+  workers: 4
+
+align_check:
+  backend: hf_ctc            # hf_ctc | whisper | none
+  model: keystats/w2v-bert-2.0-lingala
+  fallback_model: noirlab/whisper-large-v3-lingala-asr
+  drop_cer: 0.30
+  borderline_cer: 0.15       # 0.15 <= CER <= 0.30 is logged to review/
+  borderline_action: keep    # keep | drop | use_asr
+  batch_size: 16
+  device: auto
+
+text:
+  tone_mode: keep            # keep | strip
+  loanwords: respell         # respell | keep
+  lexicon_file: null         # optional TSV: french<TAB>lingala respelling
+
+mix:
+  conversational_fraction: 0.25   # share of total duration from WAXAL/AfriVoice/FLEURS (0.20-0.30)
+  speaker_selection: similar      # similar | all; "similar" keeps conversational speakers closest
+  top_k_speakers: 40              #   to the BibleTTS voice (ECAPA cosine), limits voice drift
+  val_fraction: 0.02
+
+train_vits:
+  base_model: tts_models/lin/openbible/vits
+  base_url: https://github.com/coqui-ai/TTS/releases/download/v0.6.2_models/tts_models--lin--openbible--vits.zip
+  batch_size: 24
+  eval_batch_size: 8
+  lr_gen: 5.0e-5
+  lr_disc: 5.0e-5
+  epochs: 1000               # bounded by max_gpu_hours instead
+  max_gpu_hours: 20
+  session_max_hours: 11.5    # Kaggle session limit is 12 h
+  save_step: 1000            # ~10-15 min on a T4; hub push every 30 min
+  mixed_precision: true
+  num_loader_workers: 2
+
+train_llm:
+  base_model: Qwen/Qwen3-TTS-12Hz-0.6B-Base
+  tokenizer_model: Qwen/Qwen3-TTS-Tokenizer-12Hz
+  use_unsloth: true          # falls back to PEFT + bitsandbytes 4-bit if Unsloth can't load qwen3_tts
+  load_in_4bit: true
+  lora_r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  train_text_embeddings: true   # Lingala is unseen; let text embeddings adapt
+  batch_size: 4
+  grad_accum: 8
+  lr: 1.0e-4
+  max_gpu_hours: 8
+  session_max_hours: 11.5
+  speaker_name: lala_lin
+
+eval:
+  sentences: eval/sentences.csv
+  heldout_size: 50
+  asr_model: keystats/w2v-bert-2.0-lingala
+  speaker_model: speechbrain/spkrec-ecapa-voxceleb
+  mos_sentences: 40          # per system in the blind sheet
+  systems:
+    baseline_openbible: {kind: onnx, path: exports/baseline_openbible/model.onnx}  # scripts/export.py --base
+    vits_5b: {kind: onnx, path: exports/vits_5b/model.onnx}
+    llm_5c: {kind: qwen3tts, path: runs/llm_5c/merged}
+
+export:
+  onnx_opset: 17
+  coreml: try                # try | skip

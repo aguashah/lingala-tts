@@ -1,0 +1,27 @@
+# data & models: never commit audio or checkpoints
+data/
+runs/
+exports/
+eval/results/
+eval/mos/
+*.wav
+*.flac
+*.mp3
+*.pth
+*.onnx
+*.safetensors
+*.mlpackage
+*.tgz
+*.zip
+# keep the small text artifacts
+!eval/sentences.csv
+!eval/mos_sheet.csv
+# envs / caches
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.env
