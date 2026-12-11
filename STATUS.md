@@ -9,6 +9,7 @@ Done
 - Synthetic smoke data generated (400 bible-style + 160 conversational with injected junk) in data/ (workspace only)
 
 - Smoke test passes end to end (results in README + results/); found and fixed 2 coqui-tts 0.28 API breaks in train_vits
+- Resume verified locally: model + optimizer + scheduler restored from checkpoint_30, continued to step 40 (`--continue-path`)
 
 Not done yet
 - GitHub push: repo SlicingReaper/lingala-tts does not exist yet (creating it from this session was blocked);

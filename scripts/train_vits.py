@@ -113,6 +113,7 @@ def main() -> None:
     p.add_argument("--smoke", action="store_true", help="CPU, tiny batches, no eval")
     p.add_argument("--max-steps", type=int, default=None)
     p.add_argument("--no-hub", action="store_true")
+    p.add_argument("--continue-path", default=None, help="resume from a local run dir (no Hub)")
     a = p.parse_args()
     cfg = load_config(a.config, a.overrides)
     tv, hub = cfg["train_vits"], cfg["hub"]
@@ -139,8 +140,8 @@ def main() -> None:
     from TTS.tts.datasets import load_tts_samples
     from TTS.tts.models.vits import Vits
 
-    run_dir = None
-    if use_hub:
+    run_dir = Path(a.continue_path) if a.continue_path else None
+    if use_hub and run_dir is None:
         from hub_sync import pull_run
 
         run_dir = pull_run(hub["checkpoint_repo"], STAGE, runs / "_hub")
