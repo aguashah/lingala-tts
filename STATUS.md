@@ -32,6 +32,10 @@ Done
 - 2026-12-11 13:00: data commit v1 succeeded (3,845 s). Same result as before: 8,790 utts / 28.4 h, now on HF as 4 tar shards (466 + 445 + 463 + 237 MB) + manifests.
 - 2026-12-11 13:38: GPU commit v2 started (T4 x2, headless): `kaggle_run.py align && kaggle_run.py vits`. Runs up to Kaggle's 12 h limit; checkpoints to HF every 30 min; vits resumes from the Hub in the next commit.
 
+- 2026-12-11 14:05: GPU commit v2 ran 27 min. ASR align check finished: 8,790 -> 8,511 kept (279 dropped CER > 0.3, 185 borderline logged, median CER 0.023).
+  Then prepare_train crashed (speaker embeddings left on the GPU -> `.numpy()` TypeError) before anything was pushed, so the align result was lost.
+  Fixes: `.detach().cpu()`, speaker filter failure is non-fatal, align results are pushed to HF right after the ASR pass (`data_hub push --manifests-only`), and a rerun skips the ASR pass when aligned.jsonl is already on HF.
+
 Not done yet
-- align + 5b VITS (running in commit v2), then eval, then 5c
-- GPU used before v2: ~0.6 h (the failed align attempt); Kaggle showed 29 h left at v2 start
+- align + 5b VITS (commit v3), then eval, then 5c
+- GPU used: ~0.6 h (failed pull) + ~0.45 h (v2) ≈ 1.1 h of 30

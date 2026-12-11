@@ -34,7 +34,7 @@ def select_similar_speakers(bible: list[dict], conv: list[dict], top_k: int, see
         vecs = []
         for r in rows:
             y = torch.from_numpy(load_mono(r["audio"], 16000)).unsqueeze(0)
-            vecs.append(enc.encode_batch(y).squeeze().numpy())
+            vecs.append(enc.encode_batch(y).squeeze().detach().cpu().numpy())
         v = np.mean(vecs, axis=0)
         return v / (np.linalg.norm(v) + 1e-9)
 
@@ -77,7 +77,10 @@ def main() -> None:
         bible = [r for r in rows if r["domain"] == "bible"]
         conv = [r for r in rows if r["domain"] != "bible"]
         if bible and conv:
-            allowed = select_similar_speakers(bible, conv, mc["top_k_speakers"], seed)
+            try:
+                allowed = select_similar_speakers(bible, conv, mc["top_k_speakers"], seed)
+            except Exception as e:  # never lose a GPU session over the optional speaker filter
+                print(f"  speaker selection failed ({e!r}); using all speakers")
     mix = build_mix(rows, mc["conversational_fraction"], seed, allowed)
     rng = random.Random(seed)
     rng.shuffle(mix)

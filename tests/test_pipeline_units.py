@@ -213,6 +213,20 @@ def test_data_hub_shards_roundtrip_with_few_requests(tmp_path):
     assert (dst / "manifests" / "train.jsonl").read_text() == "{}"
 
 
+def test_data_hub_push_manifests_only_skips_audio(tmp_path):
+    from data_hub import push
+
+    src = tmp_path / "src"
+    (src / "clean" / "a").mkdir(parents=True)
+    (src / "clean" / "a" / "x.flac").write_bytes(b"x")
+    (src / "manifests").mkdir()
+    (src / "manifests" / "aligned.jsonl").write_text("{}")
+    hub = FakeHub({})
+    hub.root = str(tmp_path / "hub")
+    push(hub, "r", src, audio=False)
+    assert sorted(hub.store) == ["manifests/aligned.jsonl"]
+
+
 def test_data_hub_pull_without_shards_fails_clearly(tmp_path):
     from data_hub import pull
 

@@ -39,14 +39,19 @@ def make_shards(data: Path, out_dir: Path, per_shard: int = SHARD_FILES) -> list
     return shards
 
 
-def push(api, repo: str, data: Path, per_shard: int = SHARD_FILES) -> list[str]:
-    """Upload audio shards + manifests. Re-running replaces them (a few requests total)."""
+def push(api, repo: str, data: Path, per_shard: int = SHARD_FILES, audio: bool = True) -> list[str]:
+    """Upload audio shards + manifests. Re-running replaces them (a few requests total).
+
+    audio=False uploads only the manifests (after align/normalize/prepare, audio is unchanged)."""
     import tempfile
 
     api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
     uploaded = []
     with tempfile.TemporaryDirectory(prefix="shards_") as tmp:
-        shards = make_shards(data, Path(tmp), per_shard)
+        if not audio:
+            shards = []
+        else:
+            shards = make_shards(data, Path(tmp), per_shard)
         print(f"clean audio -> {len(shards)} shards")
         for s in shards:
             name = f"shards/{s.name}"
@@ -115,6 +120,7 @@ def main() -> None:
     p.add_argument("action", choices=["push", "pull"])
     p.add_argument("--repo", default="me/lingala-tts-data")
     p.add_argument("--data-dir", default="data")
+    p.add_argument("--manifests-only", action="store_true", help="push: skip the audio shards")
     a = p.parse_args()
     from huggingface_hub import HfApi
 
@@ -123,7 +129,7 @@ def main() -> None:
     if a.repo.startswith("me/"):
         a.repo = f"{api.whoami()['name']}/{a.repo[3:]}"
     if a.action == "push":
-        push(api, a.repo, Path(a.data_dir))
+        push(api, a.repo, Path(a.data_dir), audio=not a.manifests_only)
     else:
         pull(api, a.repo, Path(a.data_dir), token=token)
     print(f"{a.action} done: {a.repo} <-> {a.data_dir}")

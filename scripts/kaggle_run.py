@@ -84,10 +84,14 @@ def main() -> None:
         return
     sh("python scripts/data_hub.py pull")
     if stage == "align":
-        sh("python scripts/align_check.py --set align_check.batch_size=24")
+        if (ROOT / "data/manifests/aligned.jsonl").exists():
+            print("aligned.jsonl already on the Hub -> skipping ASR align check")
+        else:
+            sh("python scripts/align_check.py --set align_check.batch_size=24")
+            sh("python scripts/data_hub.py push --manifests-only")  # save GPU work before the next step
         sh("python scripts/normalize_text.py")
         sh("python scripts/prepare_train.py")
-        sh("python scripts/data_hub.py push")
+        sh("python scripts/data_hub.py push --manifests-only")
         sys.path[:0] = [str(ROOT / "scripts")]
         from hub_sync import ledger_add
 
