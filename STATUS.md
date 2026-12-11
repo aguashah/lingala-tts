@@ -28,6 +28,10 @@ Done
 - 2026-12-11 10:05: GPU align session failed at data pull: HF 429 rate limit (8.8k single-file downloads > 1000 requests / 5 min). ~0.6 GPU h wasted, GPU switched off.
   Fix: data_hub now stores audio as a few tar shards (pull = ~5 requests). Re-running data prep on CPU to publish shards.
 
+- 2026-12-11 10:55: interactive CPU session died during the WAXAL download; Kaggle now allows background commits for this account, so data prep moved to a headless commit (v1, CPU).
+- 2026-12-11 13:00: data commit v1 succeeded (3,845 s). Same result as before: 8,790 utts / 28.4 h, now on HF as 4 tar shards (466 + 445 + 463 + 237 MB) + manifests.
+- 2026-12-11 13:38: GPU commit v2 started (T4 x2, headless): `kaggle_run.py align && kaggle_run.py vits`. Runs up to Kaggle's 12 h limit; checkpoints to HF every 30 min; vits resumes from the Hub in the next commit.
+
 Not done yet
-- Data prep re-run to publish audio shards, then align (GPU), 5b VITS (GPU), eval, 5c
-- GPU used so far: ~0.6 h of 30 (the failed align attempt)
+- align + 5b VITS (running in commit v2), then eval, then 5c
+- GPU used before v2: ~0.6 h (the failed align attempt); Kaggle showed 29 h left at v2 start
