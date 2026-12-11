@@ -126,3 +126,16 @@ def test_silence_is_dropped():
     pytest.importorskip("webrtcvad")
     res = audio.clean_clip(np.zeros(22050 * 2, dtype=np.float32), 22050)
     assert res.audio is None
+
+
+def test_newest_checkpoint_picks_highest_step(tmp_path):
+    from hub_sync import newest_checkpoint
+
+    for n in (1000, 20000, 3000):
+        (tmp_path / f"checkpoint_{n}.pth").write_bytes(b"x")
+    (tmp_path / "best_model.pth").write_bytes(b"x")
+    assert newest_checkpoint(tmp_path).name == "checkpoint_20000.pth"
+    llm = tmp_path / "llm"
+    for n in (5, 40):
+        (llm / f"checkpoint-step-{n}").mkdir(parents=True)
+    assert newest_checkpoint(llm).name == "checkpoint-step-40"

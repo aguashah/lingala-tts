@@ -2,7 +2,7 @@
 
 An open, commercially usable **Lingala text-to-speech** voice for the **Lala** language-learning app. The voice should sound native, not French- or English-accented, and run on device on iOS. This repo is the full, reproducible pipeline: **data → cleaning → training → evaluation → export**, with GPU training on free Kaggle notebooks (€0).
 
-> **Status (2026-12-10):** license gate done, pipeline implemented and smoke-tested end to end on CPU, Kaggle notebooks ready. **No GPU training has run yet** (0 of ~30 planned GPU h used). The smoke-test numbers below prove the plumbing, not voice quality.
+> **Status (2026-12-10):** license gate done, pipeline implemented and smoke-tested end to end on CPU, Kaggle notebooks ready. **No GPU training has run yet** (0 of ~30 planned GPU h used). Smoke test: **passes end to end** (`SMOKE_SYNTHETIC=1 bash scripts/smoke_test.sh`, ~35 min on 2 CPU cores). The smoke-test numbers below prove the plumbing, not voice quality.
 
 ## Quickstart
 
@@ -71,7 +71,19 @@ All knobs live in **`config.yaml`**. Every script takes `--config` and `--set ke
 ### Smoke test (CPU, synthetic ~1 h set, 2026-12-10)
 
 <!-- SMOKE_RESULTS_START -->
-_pending_
+| Stage | Metric | Value |
+|---|---|---|
+| clean | input → kept utterances | 565 → 544 (0.795 h) |
+| clean | dropped by reason | low_snr: 13, too_short: 3, duplicate: 5 |
+| align-check | status | skipped (no ASR access in smoke env) |
+| normalize | utterances / share with tone marks | 544 / {'smoke_bible': 0.0, 'smoke_conv': 0.0} |
+| mix | train h (bible / conversational) | 0.709 (0.529 / 0.18), conv. share 0.254 |
+| export | ONNX fp32 / int8 size (MB) | 108.9 / 36.5 |
+| export | ONNX CPU real-time factor | 0.47 |
+| export | ONNX vs PyTorch waveform corr. | 1.0 |
+| export | Core ML | skipped: coremltools not installed (pip install coremltools on macOS to try) |
+| eval: baseline_openbible | ASR CER / speaker sim (mfcc_proxy) / mean dur | n/a / 0.9935 / 3.17 s |
+| eval: vits_5b | ASR CER / speaker sim (mfcc_proxy) / mean dur | n/a / 0.9957 / 2.66 s |
 <!-- SMOKE_RESULTS_END -->
 
 How to read this: the smoke data is synthesized with the base openbible model (the workspace couldn't reach huggingface.co / openslr.org). It shows every stage runs and that the cleaner catches the junk injected on purpose. **ASR CER is n/a** because the ASR model is hosted on the HF Hub, and speaker similarity uses an MFCC proxy instead of ECAPA. The 30-step CPU "fine-tune" exists only to prove that training → checkpoint → ONNX → CLI works.

@@ -1,0 +1,87 @@
+{
+  "clean": {
+    "input": 565,
+    "kept": 544,
+    "kept_hours": 0.795,
+    "by_reason": {
+      "kept": 544,
+      "low_snr": 13,
+      "too_short": 3,
+      "duplicate": 5
+    },
+    "by_source_hours": {
+      "smoke_bible": 0.541,
+      "smoke_conv": 0.254
+    }
+  },
+  "align": {
+    "skipped": true,
+    "n": 544
+  },
+  "normalize": {
+    "kept": 544,
+    "empty_after_norm": 0,
+    "share_with_tone_marks": {
+      "smoke_bible": 0.0,
+      "smoke_conv": 0.0
+    }
+  },
+  "mix": {
+    "train_utts": 492,
+    "val_utts": 10,
+    "train_hours": 0.709,
+    "bible_hours": 0.529,
+    "conversational_hours": 0.18,
+    "conversational_fraction": 0.254
+  },
+  "export_vits_5b": {
+    "onnx_mb": 108.9,
+    "onnx_int8_mb": 36.5,
+    "int8": "ok",
+    "export_seconds": 5.4,
+    "probe_audio_seconds": 4.68,
+    "onnx_cpu_rtf": 0.47,
+    "onnx_vs_torch_len": [
+      103168,
+      103168
+    ],
+    "onnx_vs_torch_corr": 1.0,
+    "coreml": "skipped: coremltools not installed (pip install coremltools on macOS to try)"
+  },
+  "export_baseline": {
+    "onnx_mb": 108.9,
+    "onnx_int8_mb": 36.5,
+    "int8": "ok",
+    "export_seconds": 5.4,
+    "probe_audio_seconds": 5.83,
+    "onnx_cpu_rtf": 0.495,
+    "onnx_vs_torch_len": [
+      128512,
+      128512
+    ],
+    "onnx_vs_torch_corr": 1.0,
+    "coreml": "skipped: coremltools not installed (pip install coremltools on macOS to try)"
+  },
+  "eval": {
+    "baseline_openbible": {
+      "n_heldout": 50,
+      "asr_cer_mean": null,
+      "asr_cer_ci95": null,
+      "speaker_sim_mean": 0.9935,
+      "speaker_sim_ci95": 0.001,
+      "speaker_sim_method": "mfcc_proxy",
+      "mean_duration_s": 3.17,
+      "asr_model": null
+    },
+    "vits_5b": {
+      "n_heldout": 50,
+      "asr_cer_mean": null,
+      "asr_cer_ci95": null,
+      "speaker_sim_mean": 0.9957,
+      "speaker_sim_ci95": 0.0008,
+      "speaker_sim_method": "mfcc_proxy",
+      "mean_duration_s": 2.66,
+      "asr_model": null
+    }
+  }
+}

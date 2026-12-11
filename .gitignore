@@ -25,3 +25,4 @@ __pycache__/
 .ipynb_checkpoints/
 *.egg-info/
 .env
+eval/mos_key.csv   # clip->system key: keep away from raters
