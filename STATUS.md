@@ -4,7 +4,7 @@ Done
 - LICENSES.md (license gate), full pipeline code, tests (51 pass), ruff clean, uv.lock
 - Kaggle notebooks (00 data CPU, 01 align GPU, 5b VITS, 5c Qwen3-TTS LoRA) + KAGGLE.md
 - eval/sentences.csv (500, 50 held out), docs (README, MODEL_CARD, ATTRIBUTION)
-- Private HF repo created: aguashah/lingala-tts-checkpoints (empty)
+- GitHub: github.com/aguashah/lingala-tts (public). HF: junoplans/lingala-tts-data (private), checkpoints go to <token owner>/lingala-tts-checkpoints
 - Base openbible VITS exported to ONNX: matches PyTorch exactly (corr 1.0), 109 MB fp32 / 37 MB int8
 - Synthetic smoke data generated (400 bible-style + 160 conversational with injected junk) in data/ (workspace only)
 
@@ -29,6 +29,5 @@ Done
   Fix: data_hub now stores audio as a few tar shards (pull = ~5 requests). Re-running data prep on CPU to publish shards.
 
 Not done yet
-- GitHub push: repo aguashah/lingala-tts does not exist yet (creating it from this session was blocked);
-  create it (private, empty), then `git push -u origin main`
-- GPU training: 0 GPU h used. Real-data smoke needs huggingface.co + openslr.org allowed (or run on Kaggle)
+- Data prep re-run to publish audio shards, then align (GPU), 5b VITS (GPU), eval, 5c
+- GPU used so far: ~0.6 h of 30 (the failed align attempt)
