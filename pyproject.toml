@@ -3,10 +3,10 @@ name = "lingala-tts"
 version = "0.1.0"
 description = "Open, commercially usable Lingala text-to-speech: data -> cleaning -> training -> evaluation -> export"
 readme = "README.md"
-requires-python = ">=3.11,<3.13"   # 3.11 locally/CI; Kaggle images may ship 3.12
+requires-python = ">=3.11,<3.14"   # 3.11 locally/CI; Kaggle (Dec 2026) ships 3.13
 license = { text = "MIT (code); model weights CC-BY-SA-4.0, see LICENSES.md" }
 dependencies = [
-    "numpy>=1.26,<2.1",
+    "numpy>=1.26",
     "pyyaml>=6.0",
     "soundfile>=0.12",
 ]
