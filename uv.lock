@@ -929,7 +929,7 @@ train = [
 [package.metadata]
 requires-dist = [
     { name = "bitsandbytes", marker = "extra == 'llm'", specifier = ">=0.44" },
-    { name = "coqui-tts", marker = "extra == 'train'", specifier = ">=0.24,<0.29" },
+    { name = "coqui-tts", marker = "extra == 'train'", specifier = ">=0.28,<0.29" },
     { name = "huggingface-hub", marker = "extra == 'asr'", specifier = ">=0.24" },
     { name = "huggingface-hub", marker = "extra == 'llm'", specifier = ">=0.24" },
     { name = "huggingface-hub", marker = "extra == 'train'", specifier = ">=0.24" },
