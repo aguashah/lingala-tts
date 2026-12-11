@@ -1,4 +1,4 @@
-# Status (2026-12-11 06:30 CET)
+# Status (2026-12-11 07:10 CET)
 
 Done
 - LICENSES.md (license gate), full pipeline code, tests (51 pass), ruff clean, uv.lock
@@ -10,6 +10,8 @@ Done
 
 - Smoke test passes end to end (results in README + results/); found and fixed 2 coqui-tts 0.28 API breaks in train_vits
 - Resume verified locally: model + optimizer + scheduler restored from checkpoint_30, continued to step 40 (`--continue-path`)
+
+- 5c wiring verified: tiny random Qwen3-TTS (real qwen-tts 0.1.1 code) + LoRA as in train_llm.py -> loss + backward OK (tests/test_llm_step.py, runs when the `llm` extra is installed)
 
 Not done yet
 - GitHub push: repo SlicingReaper/lingala-tts does not exist yet (creating it from this session was blocked);

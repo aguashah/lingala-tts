@@ -144,6 +144,33 @@ def add_lora(model, tl: dict):
     return pm
 
 
+# ----------------------------------------------------------------------------- loss
+def compute_loss(m, b: dict, dtype):
+    """One SFT step's loss, identical to QwenLM finetuning/sft_12hz.py.
+
+    m: the Qwen3TTSForConditionalGeneration module (PEFT-wrapped modules are fine).
+    Returns (loss, speaker_embedding).
+    """
+    se = m.speaker_encoder(b["ref_mels"].to(dtype)).detach()
+    ids_t, ids_c = b["input_ids"][:, :, 0], b["input_ids"][:, :, 1]
+    emb = m.talker.model.text_embedding(ids_t) * b["text_embedding_mask"]
+    cemb = m.talker.model.codec_embedding(ids_c) * b["codec_embedding_mask"]
+    cemb[:, 6, :] = se
+    x = emb + cemb
+    for k in range(1, 16):
+        e = m.talker.code_predictor.get_input_embeddings()[k - 1](b["codec_ids"][:, :, k])
+        x = x + e * b["codec_mask"].unsqueeze(-1)
+    out = m.talker(
+        inputs_embeds=x[:, :-1, :],
+        attention_mask=b["attention_mask"][:, :-1],
+        labels=b["codec_0_labels"][:, 1:],
+        output_hidden_states=True,
+    )
+    hs = out.hidden_states[0][-1][b["codec_mask"][:, :-1]]
+    _, sub_loss = m.talker.forward_sub_talker_finetune(b["codec_ids"][b["codec_mask"]], hs)
+    return out.loss + 0.3 * sub_loss, se
+
+
 # ----------------------------------------------------------------------------- train
 def train(cfg: dict, codes_jsonl: Path, run_dir: Path, use_hub: bool, budget_h: float) -> None:
     import sys
@@ -220,26 +247,10 @@ def train(cfg: dict, codes_jsonl: Path, run_dir: Path, use_hub: bool, budget_h: 
         for i, b in enumerate(dl):
             with torch.autocast("cuda", dtype=torch.float16):
                 b = {k: v.to(dev) for k, v in b.items()}
-                se = m.speaker_encoder(b["ref_mels"].to(torch.float16)).detach()
+                loss, se = compute_loss(m, b, torch.float16)
                 if spk_emb is None:
                     spk_emb = se[0].float().cpu()
-                ids_t, ids_c = b["input_ids"][:, :, 0], b["input_ids"][:, :, 1]
-                emb = m.talker.model.text_embedding(ids_t) * b["text_embedding_mask"]
-                cemb = m.talker.model.codec_embedding(ids_c) * b["codec_embedding_mask"]
-                cemb[:, 6, :] = se
-                x = emb + cemb
-                for k in range(1, 16):
-                    e = m.talker.code_predictor.get_input_embeddings()[k - 1](b["codec_ids"][:, :, k])
-                    x = x + e * b["codec_mask"].unsqueeze(-1)
-                out = m.talker(
-                    inputs_embeds=x[:, :-1, :],
-                    attention_mask=b["attention_mask"][:, :-1],
-                    labels=b["codec_0_labels"][:, 1:],
-                    output_hidden_states=True,
-                )
-                hs = out.hidden_states[0][-1][b["codec_mask"][:, :-1]]
-                _, sub_loss = m.talker.forward_sub_talker_finetune(b["codec_ids"][b["codec_mask"]], hs)
-                loss = (out.loss + 0.3 * sub_loss) / accum
+                loss = loss / accum
             scaler.scale(loss).backward()
             if (i + 1) % accum == 0:
                 scaler.unscale_(opt)
