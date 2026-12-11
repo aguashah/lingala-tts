@@ -18,6 +18,8 @@ Done
 
 - New tests: BibleTTS-style folder ingest, HF streaming download on a local WAXAL-shaped parquet, MOS scoring (56 pass)
 
+- 2026-12-11 07:45: Kaggle data prep RUNNING (Bot Bot account, notebook botbot112/notebook258d4ae4f0, interactive session: account too new for background commits). BibleTTS download ~8 MB/s
+
 Not done yet
 - GitHub push: repo SlicingReaper/lingala-tts does not exist yet (creating it from this session was blocked);
   create it (private, empty), then `git push -u origin main`
