@@ -13,6 +13,9 @@ Done
 
 - 5c wiring verified: tiny random Qwen3-TTS (real qwen-tts 0.1.1 code) + LoRA as in train_llm.py -> loss + backward OK (tests/test_llm_step.py, runs when the `llm` extra is installed)
 
+- data_hub push rewritten for huggingface_hub 2.x (no upload_large_folder): hard-linked chunks of 3000 files, resumable, tested with a fake Hub
+- Python 3.12 allowed (Kaggle images may ship it): install + all tests pass on 3.12
+
 Not done yet
 - GitHub push: repo SlicingReaper/lingala-tts does not exist yet (creating it from this session was blocked);
   create it (private, empty), then `git push -u origin main`

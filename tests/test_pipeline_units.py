@@ -139,3 +139,43 @@ def test_newest_checkpoint_picks_highest_step(tmp_path):
     for n in (5, 40):
         (llm / f"checkpoint-step-{n}").mkdir(parents=True)
     assert newest_checkpoint(llm).name == "checkpoint-step-40"
+
+
+class FakeHub:
+    def __init__(self, existing=()):
+        self.files = set(existing)
+        self.commits = []
+
+    def create_repo(self, *a, **k):
+        pass
+
+    def list_repo_files(self, repo, repo_type=None):
+        return sorted(self.files)
+
+    def upload_folder(self, repo_id, repo_type, folder_path, commit_message, allow_patterns=None):
+        import fnmatch
+        from pathlib import Path
+
+        root = Path(folder_path)
+        up = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
+        if allow_patterns:
+            up = [f for f in up if any(fnmatch.fnmatch(f, pat) for pat in allow_patterns)]
+        self.files.update(up)
+        self.commits.append((commit_message, len(up)))
+
+
+def test_data_hub_push_is_chunked_and_resumable(tmp_path):
+    from data_hub import push
+
+    for i in range(7):
+        f = tmp_path / "clean" / "src" / f"a{i}.flac"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"x")
+    (tmp_path / "manifests").mkdir()
+    (tmp_path / "manifests" / "train.jsonl").write_text("{}")
+    (tmp_path / "raw_should_not_upload.txt").write_text("x")
+    hub = FakeHub(existing={"clean/src/a0.flac"})
+    assert push(hub, "r", tmp_path, chunk=3) == 6  # a0 already there
+    assert [n for _, n in hub.commits] == [3, 3, 1]  # 2 audio chunks + manifests
+    assert "manifests/train.jsonl" in hub.files and "raw_should_not_upload.txt" not in hub.files
+    assert push(hub, "r", tmp_path, chunk=3) == 0  # resume: nothing left

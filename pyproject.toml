@@ -3,7 +3,7 @@ name = "lingala-tts"
 version = "0.1.0"
 description = "Open, commercially usable Lingala text-to-speech: data -> cleaning -> training -> evaluation -> export"
 readme = "README.md"
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.11,<3.13"   # 3.11 locally/CI; Kaggle images may ship 3.12
 license = { text = "MIT (code); model weights CC-BY-SA-4.0, see LICENSES.md" }
 dependencies = [
     "numpy>=1.26,<2.1",
@@ -14,6 +14,7 @@ dependencies = [
 [project.optional-dependencies]
 audio = ["librosa>=0.10", "pyloudnorm>=0.1.1", "webrtcvad-wheels>=2.0.14", "scipy>=1.11"]
 asr = ["transformers>=4.46,<4.58", "torch>=2.1", "huggingface_hub>=0.24"]
+# torch/torchaudio are expected preinstalled (Kaggle/Colab GPU images); install them yourself elsewhere
 train = ["coqui-tts>=0.28,<0.29", "huggingface_hub>=0.24", "six"]
 llm = ["qwen-tts==0.1.1", "peft>=0.13", "bitsandbytes>=0.44", "huggingface_hub>=0.24"]
 export = ["onnx>=1.16", "onnxruntime>=1.18"]
