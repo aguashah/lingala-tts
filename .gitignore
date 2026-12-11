@@ -26,3 +26,4 @@ __pycache__/
 *.egg-info/
 .env
 eval/mos_key.csv   # clip->system key: keep away from raters
+*.bundle
