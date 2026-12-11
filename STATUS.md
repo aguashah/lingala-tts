@@ -1,4 +1,4 @@
-# Status (2026-12-11 07:10 CET)
+# Status (2026-12-11)
 
 Done
 - LICENSES.md (license gate), full pipeline code, tests (51 pass), ruff clean, uv.lock
