@@ -26,6 +26,6 @@ Done
   Push of processed data to HF in progress.
 
 Not done yet
-- GitHub push: repo SlicingReaper/lingala-tts does not exist yet (creating it from this session was blocked);
+- GitHub push: repo aguashah/lingala-tts does not exist yet (creating it from this session was blocked);
   create it (private, empty), then `git push -u origin main`
 - GPU training: 0 GPU h used. Real-data smoke needs huggingface.co + openslr.org allowed (or run on Kaggle)

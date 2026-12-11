@@ -1,6 +1,6 @@
 # lingala-tts
 
-**▶ [Hear it in your browser](https://slicingreaper.github.io/lingala-tts/)**: type Lingala and the baseline voice speaks it, fully on your device.
+**▶ [Hear it in your browser](https://aguashah.github.io/lingala-tts/)**: type Lingala and the baseline voice speaks it, fully on your device.
 
 An open, commercially usable **Lingala text-to-speech** voice for the **Lala** language-learning app. The voice should sound native, not French- or English-accented, and run on device on iOS. This repo is the full, reproducible pipeline: **data → cleaning → training → evaluation → export**, with GPU training on free Kaggle notebooks (€0).
 

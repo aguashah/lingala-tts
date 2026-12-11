@@ -35,7 +35,7 @@ if os.path.exists(REPO):
     subprocess.run(["git", "-C", REPO, "pull", "--ff-only"], check=False)
 elif os.environ.get("GITHUB_TOKEN"):
     subprocess.run(["git", "clone", "--depth", "1",
-                    f"https://x-access-token:{os.environ['GITHUB_TOKEN']}@github.com/SlicingReaper/lingala-tts.git", REPO],
+                    f"https://x-access-token:{os.environ['GITHUB_TOKEN']}@github.com/aguashah/lingala-tts.git", REPO],
                    check=True)
 elif bundles:
     subprocess.run(["git", "clone", "-b", "main", bundles[-1], REPO], check=True)
