@@ -36,6 +36,11 @@ Done
   Then prepare_train crashed (speaker embeddings left on the GPU -> `.numpy()` TypeError) before anything was pushed, so the align result was lost.
   Fixes: `.detach().cpu()`, speaker filter failure is non-fatal, align results are pushed to HF right after the ASR pass (`data_hub push --manifests-only`), and a rerun skips the ASR pass when aligned.jsonl is already on HF.
 
+- 2026-12-11 17:04: GPU commit v3: align done and pushed to HF. 8,511 aligned; speaker filter kept 40/66 conversational speakers (cos >= 0.21);
+  train mix 6,041 utts / 19.2 h (bible 14.4 h + conversational 4.8 h = 25.1%), val 123.
+  The stage then failed on the GPU-hours ledger (checkpoint repo did not exist yet), so `&& vits` never ran. Fixed: ledger creates the repo and can't fail the stage.
+  Next commit skips the ASR pass (aligned.jsonl is on HF) and goes straight to VITS.
+
 Not done yet
-- align + 5b VITS (commit v3), then eval, then 5c
-- GPU used: ~0.6 h (failed pull) + ~0.45 h (v2) ≈ 1.1 h of 30
+- 5b VITS (commit v4), then eval, then 5c
+- GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

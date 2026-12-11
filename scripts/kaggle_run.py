@@ -95,12 +95,15 @@ def main() -> None:
         sys.path[:0] = [str(ROOT / "scripts")]
         from hub_sync import ledger_add
 
-        ledger_add(
-            "me/lingala-tts-checkpoints",
-            "data_align",
-            (time.time() - t0) / 3600,
-            os.environ.get("GPU_NAME", ""),
-        )
+        try:  # bookkeeping only: never fail the stage (and the following `&& vits`) over it
+            ledger_add(
+                "me/lingala-tts-checkpoints",
+                "data_align",
+                (time.time() - t0) / 3600,
+                os.environ.get("GPU_NAME", ""),
+            )
+        except Exception as e:
+            print(f"ledger update failed: {e!r}")
     elif stage == "vits":
         sh("python scripts/train_vits.py")
     elif stage == "eval":

@@ -141,6 +141,7 @@ class HubPusher:
 def ledger_add(repo: str, stage: str, hours: float, gpu: str = "") -> dict:
     from huggingface_hub import hf_hub_download
 
+    ensure_repo(repo)
     repo = resolve_repo(repo)
     api = _api()
     try:
