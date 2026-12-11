@@ -37,7 +37,9 @@ sources:
     license: CC-BY-SA-4.0
     domain: conversational
   afrivoice:
-    enabled: true
+    # OFF: Lingala is 82 GB of tar shards + JSON manifests (not streamable parquet), and WAXAL's
+    # Lingala already includes AfriVoice-sourced data. Needs its own shard reader to enable.
+    enabled: false
     kind: hf
     repo: DigitalUmuganda/Afrivoice
     config: null             # filtered to language == ln at ingest
