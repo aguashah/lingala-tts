@@ -17,20 +17,31 @@ try:
     from kaggle_secrets import UserSecretsClient          # Kaggle
     _s = UserSecretsClient()
     os.environ["HF_TOKEN"] = _s.get_secret("HF_TOKEN")
-    os.environ["GITHUB_TOKEN"] = _s.get_secret("GITHUB_TOKEN")
+    try:
+        os.environ["GITHUB_TOKEN"] = _s.get_secret("GITHUB_TOKEN")
+    except Exception:
+        pass                                              # optional: code can come from the bundle
     WORK = "/kaggle/working"
 except ImportError:                                       # Colab backup
     from google.colab import userdata
     os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
-    os.environ["GITHUB_TOKEN"] = userdata.get("GITHUB_TOKEN")
+    os.environ["GITHUB_TOKEN"] = userdata.get("GITHUB_TOKEN") or ""
     WORK = "/content"
 REPO = f"{WORK}/lingala-tts"
-if not os.path.exists(REPO):
+# Code source, in order: GitHub (if GITHUB_TOKEN is set) or lingala-tts.bundle attached as a Kaggle dataset
+import glob
+bundles = sorted(glob.glob("/kaggle/input/**/lingala-tts.bundle", recursive=True) + glob.glob(f"{WORK}/lingala-tts.bundle"))
+if os.path.exists(REPO):
+    subprocess.run(["git", "-C", REPO, "pull", "--ff-only"], check=False)
+elif os.environ.get("GITHUB_TOKEN"):
     subprocess.run(["git", "clone", "--depth", "1",
                     f"https://x-access-token:{os.environ['GITHUB_TOKEN']}@github.com/SlicingReaper/lingala-tts.git", REPO],
                    check=True)
+elif bundles:
+    subprocess.run(["git", "clone", "-b", "main", bundles[-1], REPO], check=True)
+    print("code from bundle:", bundles[-1])
 else:
-    subprocess.run(["git", "-C", REPO, "pull", "--ff-only"], check=True)
+    raise SystemExit("No code: add the GITHUB_TOKEN secret, or attach lingala-tts.bundle as a dataset (Add Input)")
 os.chdir(REPO)
 os.environ["PYTHONPATH"] = "src:scripts"
 sys.path[:0] = ["src", "scripts"]
@@ -69,7 +80,7 @@ DATA = nb(
             """
 # 00 · Data prep (download → clean → normalize), CPU session
 
-**Accelerator: None** (CPU sessions don't use GPU quota). **Internet: on.** Secrets: `HF_TOKEN` (write), `GITHUB_TOKEN` (repo read).
+**Accelerator: None** (CPU sessions don't use GPU quota). **Internet: on.** Secrets: `HF_TOKEN` (write). Code: attach `lingala-tts.bundle` as a dataset (*Add Input*), or add a `GITHUB_TOKEN` secret.
 Before the first run, accept the AfriVoice gate once on huggingface.co with the same HF account.
 Output: processed data pushed to the private HF dataset `aguashah/lingala-tts-data`. Every step is resumable: just re-run all.
 """,

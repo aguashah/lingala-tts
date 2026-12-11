@@ -14,8 +14,10 @@ All GPU time is logged to `gpu_hours.json` in the private HF repo `aguashah/ling
 ## One-time setup (≈10 min)
 
 1. **Hugging Face**: make a token with *write* access (huggingface.co → Settings → Access Tokens). Open https://huggingface.co/datasets/DigitalUmuganda/Afrivoice and accept the gate (auto-approved) with the same account.
-2. **GitHub**: make a fine-grained token with *read* access to `SlicingReaper/lingala-tts` only.
-3. **Kaggle**: phone-verify the account (needed for GPU + internet). For each notebook: *File → Import notebook* → upload the `.ipynb` from `notebooks/`. Then *Add-ons → Secrets*: add `HF_TOKEN` and `GITHUB_TOKEN` and switch both on for that notebook. *Settings*: Internet **on**, Accelerator as in the table.
+2. **Code** (pick one):
+   - **No GitHub needed:** on Kaggle, *Datasets → New Dataset*, upload `lingala-tts.bundle`, name it `lingala-tts-code`, keep it private. Then in each notebook use *Add Input* to attach it. To update the code later, upload a new bundle as a new dataset version.
+   - **Or** GitHub: a fine-grained token with *read* access to `SlicingReaper/lingala-tts`, saved as the Kaggle secret `GITHUB_TOKEN`.
+3. **Kaggle**: phone-verify the account (needed for GPU + internet). For each notebook: *File → Import notebook* → upload the `.ipynb` from `notebooks/`. Then *Add-ons → Secrets*: add `HF_TOKEN` and switch it on for that notebook. *Settings*: Internet **on**, Accelerator as in the table.
 
 ## Running
 
