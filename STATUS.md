@@ -20,6 +20,11 @@ Done
 
 - 2026-12-11 07:45: Kaggle data prep RUNNING (Bot Bot account, notebook botbot112/notebook258d4ae4f0, interactive session: account too new for background commits). BibleTTS download ~8 MB/s
 
+- 2026-12-11 09:11: data prep finished download+clean on Kaggle. Raw 29,044 utts (BibleTTS 11,295 / 55.0 h, WAXAL 14,399 / 71.9 h, FLEURS 3,350 / 10.2 h).
+  Clean kept 8,790 utts / 28.4 h (BibleTTS 14.7 h, WAXAL 12.7 h, FLEURS 1.0 h). Dropped: too_long 18,451, low_snr 554, too_short 841, duplicate 488.
+  The 15 s cap removes most Bible verses; 14.7 h of the same voice the base model was trained on is enough to fine-tune. Option for later: clean.max_sec=20 for BibleTTS.
+  Push of processed data to HF in progress.
+
 Not done yet
 - GitHub push: repo SlicingReaper/lingala-tts does not exist yet (creating it from this session was blocked);
   create it (private, empty), then `git push -u origin main`
