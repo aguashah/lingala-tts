@@ -75,7 +75,7 @@ Output: processed data pushed to the private HF dataset `aguashah/lingala-tts-da
 """,
         ),
         ("code", SETUP),
-        ("code", '!pip -q install -e ".[audio,train]" datasets requests'),
+        ("code", '!pip -q install -e ".[audio,train,data]"'),
         (
             "code",
             "# Kaggle's disk: keep the bulky raw audio in /tmp (not saved as notebook output)\n"
@@ -104,7 +104,7 @@ Borderline transcripts (CER 0.15–0.30) land in `review/borderline.csv`: downlo
 """,
         ),
         ("code", SETUP),
-        ("code", '!pip -q install -e ".[audio,asr,train]" speechbrain'),
+        ("code", '!pip -q install -e ".[audio,asr,train,data]" speechbrain'),
         (
             "code",
             "!mkdir -p /tmp/lingala-data && ln -sfn /tmp/lingala-data data && python scripts/data_hub.py pull",
@@ -138,7 +138,7 @@ Just start a new session to continue. When `budget exhausted` prints, run the ex
 """,
         ),
         ("code", SETUP),
-        ("code", '!pip -q install -e ".[audio,train,export]"'),
+        ("code", '!pip -q install -e ".[audio,train,export,data]"'),
         (
             "code",
             "!mkdir -p /tmp/lingala-data && ln -sfn /tmp/lingala-data data && python scripts/data_hub.py pull",

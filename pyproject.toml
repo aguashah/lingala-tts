@@ -12,6 +12,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+data = ["datasets>=3", "requests>=2.31"]
 audio = ["librosa>=0.10", "pyloudnorm>=0.1.1", "webrtcvad-wheels>=2.0.14", "scipy>=1.11"]
 asr = ["transformers>=4.46,<4.58", "torch>=2.1", "huggingface_hub>=0.24"]
 # torch/torchaudio are expected preinstalled (Kaggle/Colab GPU images); install them yourself elsewhere

@@ -10,8 +10,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.11"
-      - name: Install (locked; core + audio + dev, no GPU / training deps)
-        run: uv sync --locked --extra dev --extra audio
+      - name: Install (locked; core + audio + data + dev, no GPU / training deps)
+        run: uv sync --locked --extra dev --extra audio --extra data
       - name: Ruff
         run: uv run ruff check . && uv run ruff format --check .
       - name: Pytest

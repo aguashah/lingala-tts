@@ -179,3 +179,95 @@ def test_data_hub_push_is_chunked_and_resumable(tmp_path):
     assert [n for _, n in hub.commits] == [3, 3, 1]  # 2 audio chunks + manifests
     assert "manifests/train.jsonl" in hub.files and "raw_should_not_upload.txt" not in hub.files
     assert push(hub, "r", tmp_path, chunk=3) == 0  # resume: nothing left
+
+
+def test_ingest_folder_pairs_audio_and_text_and_skips_test(tmp_path):
+    import soundfile as sf
+    from download import ingest_folder
+
+    y = np.zeros(22050, dtype=np.float32)
+    for split, stem, text in [
+        ("train", "MAT_001_001", "Buku ya libota"),
+        ("dev", "MAT_001_002", "Abraham"),
+        ("test", "MAT_001_003", "held out"),
+        ("train", "NO_TEXT", None),
+    ]:
+        d = tmp_path / "lingala" / split
+        d.mkdir(parents=True, exist_ok=True)
+        sf.write(d / f"{stem}.flac", y, 22050)
+        if text:
+            (d / f"{stem}.txt").write_text(text, encoding="utf-8")
+    src = {"domain": "bible", "license": "CC-BY-SA-4.0", "speaker": "bibletts_lin"}
+    rows = ingest_folder(tmp_path, "bibletts", src, max_hours=None, seed=1)
+    assert sorted(r["text"] for r in rows) == ["Abraham", "Buku ya libota"]
+    assert all(r["duration"] == 1.0 and r["domain"] == "bible" for r in rows)
+
+
+def test_mos_scoring(tmp_path, monkeypatch, capsys):
+    import csv
+
+    from make_mos_sheet import score
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "eval").mkdir()
+    with open("eval/mos_key.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["clip_id", "system", "sentence_id", "category"])
+        w.writerows([["c1", "A", "s1", "x"], ["c2", "B", "s1", "x"]])
+    with open("r1.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(
+            [
+                "clip_id",
+                "audio_file",
+                "text",
+                "naturalness_1to5",
+                "sounds_foreign_Y_N",
+                "tone_errors_count",
+                "comment",
+            ]
+        )
+        w.writerows([["c1", "", "", "5", "N", "0", ""], ["c2", "", "", "2", "y", "3", ""]])
+    score(["r1.csv"])
+    out = capsys.readouterr().out.splitlines()
+    assert out[2].startswith("| A | 5.00") and "0%" in out[2]
+    assert out[3].startswith("| B | 2.00") and "100%" in out[3] and "3.00" in out[3]
+
+
+def test_download_hf_streams_parquet(tmp_path, monkeypatch):
+    datasets = pytest.importorskip("datasets")
+    import io
+
+    import download
+    import soundfile as sf
+
+    buf = io.BytesIO()
+    sf.write(buf, np.zeros(32000, dtype=np.float32), 16000, format="FLAC")
+    rows = {
+        "id": ["u1", "u2", "u3"],
+        "transcription": ["mbote", "", "ozali malamu"],
+        "speaker_id": ["s1", "s1", "s2"],
+        "language": ["ln", "ln", "fr"],
+        "audio": [{"bytes": buf.getvalue(), "path": f"u{i}.flac"} for i in range(3)],
+    }
+    pq = tmp_path / "train.parquet"
+    datasets.Dataset.from_dict(rows).cast_column("audio", datasets.Audio()).to_parquet(str(pq))
+    real = datasets.load_dataset
+    monkeypatch.setattr(
+        datasets,
+        "load_dataset",
+        lambda *a, **k: real("parquet", data_files=str(pq), split="train", streaming=True),
+    )
+    src = {
+        "repo": "x/y",
+        "config": None,
+        "splits": ["train"],
+        "text_field": "transcription",
+        "license": "CC-BY-4.0",
+        "domain": "conversational",
+        "language_filter": {"field": "language", "value": "ln"},
+    }
+    out = download.download_hf("waxal", src, tmp_path / "raw", max_hours=None, seed=1)
+    assert [r["text"] for r in out] == ["mbote"]  # empty text and non-ln rows dropped
+    assert out[0]["duration"] == 2.0 and out[0]["speaker"] == "waxal_s1"
+    assert (tmp_path / "raw" / "waxal" / "u1.flac").exists()

@@ -16,6 +16,8 @@ Done
 - data_hub push rewritten for huggingface_hub 2.x (no upload_large_folder): hard-linked chunks of 3000 files, resumable, tested with a fake Hub
 - Python 3.12 allowed (Kaggle images may ship it): install + all tests pass on 3.12
 
+- New tests: BibleTTS-style folder ingest, HF streaming download on a local WAXAL-shaped parquet, MOS scoring (56 pass)
+
 Not done yet
 - GitHub push: repo SlicingReaper/lingala-tts does not exist yet (creating it from this session was blocked);
   create it (private, empty), then `git push -u origin main`
