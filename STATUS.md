@@ -44,6 +44,8 @@ Done
 - 2026-12-11 17:19: commit v4: align stage skipped the ASR pass as intended; train_vits stopped at start: Coqui Trainer refuses 2 visible GPUs (T4 x2).
   Fixed: kaggle_run pins CUDA_VISIBLE_DEVICES=0 (one T4). ~0.07 GPU h.
 
+- 2026-12-11 18:41: commit v5 queued ~25 min for a free T4, now running 21 min (past the 4 min align stage) -> VITS 5b training.
+
 Not done yet
-- 5b VITS (commit v5), then eval, then 5c
+- 5b VITS (running in commit v5; Kaggle stops a commit at 12 h, then recommit resumes from the HF checkpoint), then eval, then 5c
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)
