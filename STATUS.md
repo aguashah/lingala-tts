@@ -25,6 +25,9 @@ Done
   The 15 s cap removes most Bible verses; 14.7 h of the same voice the base model was trained on is enough to fine-tune. Option for later: clean.max_sec=20 for BibleTTS.
   Push of processed data to HF in progress.
 
+- 2026-12-11 10:05: GPU align session failed at data pull: HF 429 rate limit (8.8k single-file downloads > 1000 requests / 5 min). ~0.6 GPU h wasted, GPU switched off.
+  Fix: data_hub now stores audio as a few tar shards (pull = ~5 requests). Re-running data prep on CPU to publish shards.
+
 Not done yet
 - GitHub push: repo aguashah/lingala-tts does not exist yet (creating it from this session was blocked);
   create it (private, empty), then `git push -u origin main`

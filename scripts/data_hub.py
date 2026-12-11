@@ -5,6 +5,10 @@ ready-to-train data in minutes instead of re-downloading 13 GB and re-cleaning.
 The repo must stay PRIVATE or be published under CC-BY-SA-4.0 with attribution
 (it contains adapted CC-BY-SA audio).
 
+Audio is stored as a few uncompressed tar SHARDS (FLAC is already compressed), not as
+thousands of single files: HF rate-limits to ~1000 API requests per 5 minutes, which a
+per-file download of ~9k clips blows through (seen on Kaggle, Dec 2026).
+
     python scripts/data_hub.py push --repo me/lingala-tts-data
     python scripts/data_hub.py pull --repo me/lingala-tts-data
 """
@@ -13,54 +17,97 @@ from __future__ import annotations
 
 import argparse
 import os
+import tarfile
+import time
 from pathlib import Path
 
-PATTERNS = ["clean/**", "manifests/*.jsonl", "manifests/*.json", "manifests/*.csv"]
-CHUNK = 3000  # files per commit: keeps each commit small; re-running skips what is already uploaded
+MANIFEST_SUFFIXES = (".jsonl", ".json", ".csv")
+SHARD_FILES = 2500  # ~250-400 MB of 22 kHz FLAC per shard
 
 
-def push(api, repo: str, data: Path, chunk: int = CHUNK) -> int:
-    """Resumable upload with plain upload_folder (huggingface_hub 2.x has no upload_large_folder).
+def make_shards(data: Path, out_dir: Path, per_shard: int = SHARD_FILES) -> list[Path]:
+    """Pack data/clean/** into clean_000.tar, clean_001.tar, ... (paths relative to data/)."""
+    files = sorted(p for p in (data / "clean").rglob("*") if p.is_file())
+    out_dir.mkdir(parents=True, exist_ok=True)
+    shards = []
+    for i in range(0, len(files), per_shard):
+        path = out_dir / f"clean_{i // per_shard:03d}.tar"
+        with tarfile.open(path, "w") as tf:
+            for f in files[i : i + per_shard]:
+                tf.add(f, arcname=f.relative_to(data).as_posix())
+        shards.append(path)
+    return shards
 
-    Each chunk is hard-linked into a staging dir (no copy, no per-file pattern matching), so a
-    dropped session only redoes the current chunk. Returns the number of files uploaded.
-    """
-    import shutil
+
+def push(api, repo: str, data: Path, per_shard: int = SHARD_FILES) -> list[str]:
+    """Upload audio shards + manifests. Re-running replaces them (a few requests total)."""
     import tempfile
 
     api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
-    have = set(api.list_repo_files(repo, repo_type="dataset"))
-    files = sorted(p.relative_to(data).as_posix() for p in (data / "clean").rglob("*") if p.is_file())
-    todo = [f for f in files if f not in have]
-    print(f"clean audio: {len(files)} files, {len(todo)} to upload")
-    for i in range(0, len(todo), chunk):
-        part = todo[i : i + chunk]
-        stage = Path(tempfile.mkdtemp(prefix="hubchunk_"))
-        try:
-            for rel in part:
-                dst = stage / rel
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                try:
-                    os.link(data / rel, dst)
-                except OSError:
-                    shutil.copy2(data / rel, dst)
-            api.upload_folder(
+    uploaded = []
+    with tempfile.TemporaryDirectory(prefix="shards_") as tmp:
+        shards = make_shards(data, Path(tmp), per_shard)
+        print(f"clean audio -> {len(shards)} shards")
+        for s in shards:
+            name = f"shards/{s.name}"
+            api.upload_file(
+                path_or_fileobj=str(s),
+                path_in_repo=name,
                 repo_id=repo,
                 repo_type="dataset",
-                folder_path=str(stage),
-                commit_message=f"clean audio {i + len(part)}/{len(todo)}",
+                commit_message=f"audio shard {s.name}",
             )
-        finally:
-            shutil.rmtree(stage, ignore_errors=True)
-        print(f"  uploaded {i + len(part)}/{len(todo)}", flush=True)
+            uploaded.append(name)
+            print(f"  uploaded {name} ({s.stat().st_size / 2**20:.0f} MB)", flush=True)
+    man = data / "manifests"
+    for f in sorted(man.iterdir()) if man.exists() else []:
+        if f.suffix in MANIFEST_SUFFIXES:
+            uploaded.append(f"manifests/{f.name}")
     api.upload_folder(
         repo_id=repo,
         repo_type="dataset",
         folder_path=str(data),
-        allow_patterns=PATTERNS[1:],
+        allow_patterns=[f"manifests/*{s}" for s in MANIFEST_SUFFIXES],
         commit_message="manifests",
     )
-    return len(todo)
+    return uploaded
+
+
+def _with_retry(fn, *a, tries: int = 6, **k):
+    for attempt in range(tries):
+        try:
+            return fn(*a, **k)
+        except Exception as e:  # 429 rate limit -> wait it out
+            if "429" not in str(e) or attempt == tries - 1:
+                raise
+            wait = 60 * (attempt + 1)
+            print(f"  rate-limited, sleeping {wait}s", flush=True)
+            time.sleep(wait)
+
+
+def pull(api, repo: str, data: Path, token: str | None = None, download=None) -> int:
+    """Download shards + manifests and unpack into data/. Returns number of shards."""
+    if download is None:
+        from huggingface_hub import hf_hub_download as download
+    files = _with_retry(api.list_repo_files, repo, repo_type="dataset")
+    shards = sorted(f for f in files if f.startswith("shards/") and f.endswith(".tar"))
+    if not shards:
+        raise SystemExit(
+            f"{repo} has no shards/ yet: run `data_hub.py push` from the data-prep session first"
+        )
+    data.mkdir(parents=True, exist_ok=True)
+    for name in shards:
+        local = _with_retry(download, repo, name, repo_type="dataset", token=token)
+        with tarfile.open(local) as tf:
+            tf.extractall(data, filter="data")
+        print(f"  unpacked {name}", flush=True)
+    for name in files:
+        if name.startswith("manifests/") and name.endswith(MANIFEST_SUFFIXES):
+            local = _with_retry(download, repo, name, repo_type="dataset", token=token)
+            dst = data / name
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(Path(local).read_bytes())
+    return len(shards)
 
 
 def main() -> None:
@@ -69,22 +116,16 @@ def main() -> None:
     p.add_argument("--repo", default="me/lingala-tts-data")
     p.add_argument("--data-dir", default="data")
     a = p.parse_args()
-    from huggingface_hub import HfApi, snapshot_download
+    from huggingface_hub import HfApi
 
     token = os.environ.get("HF_TOKEN")
+    api = HfApi(token=token)
     if a.repo.startswith("me/"):
-        a.repo = f"{HfApi(token=token).whoami()['name']}/{a.repo[3:]}"
+        a.repo = f"{api.whoami()['name']}/{a.repo[3:]}"
     if a.action == "push":
-        push(HfApi(token=token), a.repo, Path(a.data_dir))
+        push(api, a.repo, Path(a.data_dir))
     else:
-        snapshot_download(
-            a.repo,
-            repo_type="dataset",
-            local_dir=a.data_dir,
-            allow_patterns=PATTERNS,
-            token=token,
-            max_workers=16,
-        )
+        pull(api, a.repo, Path(a.data_dir), token=token)
     print(f"{a.action} done: {a.repo} <-> {a.data_dir}")
 
 

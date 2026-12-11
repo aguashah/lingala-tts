@@ -142,43 +142,83 @@ def test_newest_checkpoint_picks_highest_step(tmp_path):
 
 
 class FakeHub:
-    def __init__(self, existing=()):
-        self.files = set(existing)
-        self.commits = []
+    """In-memory stand-in for HfApi + hf_hub_download (counts API calls)."""
+
+    def __init__(self, store):
+        self.store = store  # repo path -> local file path
+        self.calls = 0
 
     def create_repo(self, *a, **k):
-        pass
+        self.calls += 1
 
     def list_repo_files(self, repo, repo_type=None):
-        return sorted(self.files)
+        self.calls += 1
+        return sorted(self.store)
+
+    def upload_file(self, path_or_fileobj, path_in_repo, repo_id, repo_type, commit_message):
+        import shutil
+        from pathlib import Path
+
+        self.calls += 1
+        dst = Path(self.root) / path_in_repo
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(path_or_fileobj, dst)
+        self.store[path_in_repo] = str(dst)
 
     def upload_folder(self, repo_id, repo_type, folder_path, commit_message, allow_patterns=None):
         import fnmatch
+        import shutil
         from pathlib import Path
 
+        self.calls += 1
         root = Path(folder_path)
-        up = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
-        if allow_patterns:
-            up = [f for f in up if any(fnmatch.fnmatch(f, pat) for pat in allow_patterns)]
-        self.files.update(up)
-        self.commits.append((commit_message, len(up)))
+        for p in root.rglob("*"):
+            rel = p.relative_to(root).as_posix()
+            if p.is_file() and any(fnmatch.fnmatch(rel, pat) for pat in allow_patterns or ["*"]):
+                dst = Path(self.root) / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(p, dst)
+                self.store[rel] = str(dst)
+
+    def download(self, repo, name, repo_type=None, token=None):
+        self.calls += 1
+        return self.store[name]
 
 
-def test_data_hub_push_is_chunked_and_resumable(tmp_path):
-    from data_hub import push
+def test_data_hub_shards_roundtrip_with_few_requests(tmp_path):
+    from data_hub import pull, push
 
+    src = tmp_path / "src"
     for i in range(7):
-        f = tmp_path / "clean" / "src" / f"a{i}.flac"
+        f = src / "clean" / ("a" if i < 4 else "b") / f"x{i}.flac"
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_bytes(b"x")
-    (tmp_path / "manifests").mkdir()
-    (tmp_path / "manifests" / "train.jsonl").write_text("{}")
-    (tmp_path / "raw_should_not_upload.txt").write_text("x")
-    hub = FakeHub(existing={"clean/src/a0.flac"})
-    assert push(hub, "r", tmp_path, chunk=3) == 6  # a0 already there
-    assert [n for _, n in hub.commits] == [3, 3, 1]  # 2 audio chunks + manifests
-    assert "manifests/train.jsonl" in hub.files and "raw_should_not_upload.txt" not in hub.files
-    assert push(hub, "r", tmp_path, chunk=3) == 0  # resume: nothing left
+        f.write_bytes(bytes([i]) * 10)
+    (src / "manifests").mkdir()
+    (src / "manifests" / "train.jsonl").write_text("{}")
+    (src / "raw_should_not_upload.txt").write_text("x")
+    hub = FakeHub({})
+    hub.root = str(tmp_path / "hub")
+    push(hub, "r", src, per_shard=3)
+    assert sorted(k for k in hub.store if k.startswith("shards/")) == [
+        "shards/clean_000.tar",
+        "shards/clean_001.tar",
+        "shards/clean_002.tar",
+    ]
+    assert "manifests/train.jsonl" in hub.store and "raw_should_not_upload.txt" not in hub.store
+    hub.calls = 0
+    dst = tmp_path / "dst"
+    assert pull(hub, "r", dst, download=hub.download) == 3
+    assert hub.calls <= 5  # 1 listing + 3 shards + 1 manifest, independent of clip count
+    assert (dst / "clean" / "b" / "x6.flac").read_bytes() == bytes([6]) * 10
+    assert (dst / "manifests" / "train.jsonl").read_text() == "{}"
+
+
+def test_data_hub_pull_without_shards_fails_clearly(tmp_path):
+    from data_hub import pull
+
+    hub = FakeHub({"clean/a/x.flac": "nowhere"})
+    with pytest.raises(SystemExit, match="no shards"):
+        pull(hub, "r", tmp_path, download=hub.download)
 
 
 def test_ingest_folder_pairs_audio_and_text_and_skips_test(tmp_path):
