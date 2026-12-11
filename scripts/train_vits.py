@@ -71,13 +71,15 @@ def build_config(base_cfg: Path, cfg: dict, out: Path, smoke: bool):
     tv = cfg["train_vits"]
     c = VitsConfig()
     c.load_json(str(base_cfg))
-    man = str(Path(cfg["paths"]["manifests"]).resolve())
+    # Coqui requires audio paths under the dataset root -> root = data/, csvs in data/manifests/
+    root = Path(cfg["paths"]["data"]).resolve()
+    rel = Path(cfg["paths"]["manifests"]).resolve().relative_to(root)
     c.datasets = [
         BaseDatasetConfig(
             formatter="ljspeech",
-            path=man,
-            meta_file_train="train.csv",
-            meta_file_val="val.csv",
+            path=str(root),
+            meta_file_train=str(rel / "train.csv"),
+            meta_file_val=str(rel / "val.csv"),
             language="ln",
         )
     ]
@@ -136,8 +138,6 @@ def main() -> None:
     from trainer import Trainer, TrainerArgs
     from TTS.tts.datasets import load_tts_samples
     from TTS.tts.models.vits import Vits
-    from TTS.tts.utils.text.tokenizer import TTSTokenizer
-    from TTS.utils.audio import AudioProcessor
 
     run_dir = None
     if use_hub:
@@ -159,10 +159,8 @@ def main() -> None:
         args.restore_path = str(ckpt)
         out_dir = runs
 
-    ap = AudioProcessor.init_from_config(config)
-    tokenizer, config = TTSTokenizer.init_from_config(config)
-    train, val = load_tts_samples(config.datasets, eval_split=True, formatter=lala_formatter)
-    model = Vits(config, ap, tokenizer, speaker_manager=None)
+    train, val = load_tts_samples(config, eval_split=True, formatter=lala_formatter)  # coqui-tts>=0.28 API
+    model = Vits.init_from_config(config)  # builds audio processor + tokenizer from config
 
     t0 = time.time()
     pusher = None

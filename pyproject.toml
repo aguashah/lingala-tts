@@ -14,7 +14,7 @@ dependencies = [
 [project.optional-dependencies]
 audio = ["librosa>=0.10", "pyloudnorm>=0.1.1", "webrtcvad-wheels>=2.0.14", "scipy>=1.11"]
 asr = ["transformers>=4.46,<4.58", "torch>=2.1", "huggingface_hub>=0.24"]
-train = ["coqui-tts>=0.24,<0.29", "huggingface_hub>=0.24", "six"]
+train = ["coqui-tts>=0.28,<0.29", "huggingface_hub>=0.24", "six"]
 llm = ["qwen-tts==0.1.1", "peft>=0.13", "bitsandbytes>=0.44", "huggingface_hub>=0.24"]
 export = ["onnx>=1.16", "onnxruntime>=1.18"]
 dev = ["ruff>=0.6", "pytest>=8"]
