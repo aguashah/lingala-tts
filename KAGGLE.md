@@ -57,3 +57,15 @@ The same notebooks run on Colab free: the setup cell falls back to `google.colab
 | `mix.conversational_fraction` | 0.25 | 0.20–0.30: more = less "Bible cadence", more risk of voice drift |
 | `train_llm.max_gpu_hours` | 8 | 5c budget |
 | `hub.push_every_minutes` | 30 | checkpoint push interval |
+
+## Shortest path: one bootstrap cell
+
+Instead of importing the notebooks, any blank Kaggle notebook works. Attach the `lingala-tts.bundle` dataset, add the `HF_TOKEN` secret, then run:
+
+```python
+import glob, os, subprocess
+b = sorted(glob.glob("/kaggle/input/**/lingala-tts.bundle", recursive=True))[-1]
+subprocess.run(["git", "clone", "-q", "-b", "main", b, "/kaggle/working/lingala-tts"])
+os.chdir("/kaggle/working/lingala-tts")
+!python scripts/kaggle_run.py data   # then: align (GPU) -> vits (GPU, repeat until budget) -> eval -> llm
+```

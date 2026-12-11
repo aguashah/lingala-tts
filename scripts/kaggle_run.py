@@ -1,0 +1,121 @@
+"""One-command Kaggle/Colab runner, so a notebook needs only a tiny bootstrap cell:
+
+    import glob, os, subprocess
+    b = sorted(glob.glob("/kaggle/input/**/lingala-tts.bundle", recursive=True))[-1]
+    subprocess.run(["git", "clone", "-q", "-b", "main", b, "/kaggle/working/lingala-tts"])
+    os.chdir("/kaggle/working/lingala-tts")
+    !python scripts/kaggle_run.py data        # or: align | vits | llm | eval
+
+Stages (same as the notebooks in notebooks/):
+  data   CPU   download -> clean -> push processed data to the private HF dataset
+  align  GPU   pull data -> ASR CER filter -> normalize -> training mix -> push
+  vits   GPU   pull data -> 5b fine-tune (resumes from Hub, 30-min checkpoints, budgeted)
+  eval   GPU   export ONNX (5b + baseline) -> evaluate -> push exports + eval audio
+  llm    GPU   pull data -> 5c Qwen3-TTS LoRA -> evaluate
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXTRAS = {
+    "data": "audio,train,data",
+    "align": "audio,asr,train,data",
+    "vits": "audio,train,export,data",
+    "eval": "audio,asr,train,export,data",
+    "llm": "audio,llm,asr,data",
+}
+
+
+def sh(cmd: str) -> None:
+    print(f"\n$ {cmd}", flush=True)
+    subprocess.run(cmd, shell=True, check=True, cwd=ROOT)
+
+
+def secrets() -> None:
+    if os.environ.get("HF_TOKEN"):
+        return
+    try:
+        from kaggle_secrets import UserSecretsClient
+
+        os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+    except Exception:
+        try:
+            from google.colab import userdata
+
+            os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
+        except Exception:
+            sys.exit(
+                "HF_TOKEN missing: Kaggle -> Add-ons -> Secrets -> add HF_TOKEN (write token) and switch it on"
+            )
+
+
+def data_dir() -> None:
+    """Bulky audio lives in /tmp (not saved as notebook output); data/ points there."""
+    big = Path("/tmp/lingala-data")
+    big.mkdir(parents=True, exist_ok=True)
+    link = ROOT / "data"
+    if not link.exists():
+        link.symlink_to(big)
+
+
+def main() -> None:
+    stage = sys.argv[1] if len(sys.argv) > 1 else ""
+    if stage not in EXTRAS:
+        sys.exit(f"usage: kaggle_run.py {{{'|'.join(EXTRAS)}}}")
+    t0 = time.time()
+    secrets()
+    os.environ["PYTHONPATH"] = f"{ROOT / 'src'}:{ROOT / 'scripts'}"
+    sh(
+        f'pip -q install -e ".[{EXTRAS[stage]}]"'
+        + (" speechbrain" if stage in ("align", "eval", "llm") else "")
+    )
+    data_dir()
+    if stage == "data":
+        sh("python scripts/download.py")
+        sh("python scripts/clean.py --set clean.workers=4")
+        sh("cat data/manifests/clean_report.json")
+        sh("python scripts/data_hub.py push")
+        return
+    sh("python scripts/data_hub.py pull")
+    if stage == "align":
+        sh("python scripts/align_check.py --set align_check.batch_size=24")
+        sh("python scripts/normalize_text.py")
+        sh("python scripts/prepare_train.py")
+        sh("python scripts/data_hub.py push")
+        sys.path[:0] = [str(ROOT / "scripts")]
+        from hub_sync import ledger_add
+
+        ledger_add(
+            "me/lingala-tts-checkpoints",
+            "data_align",
+            (time.time() - t0) / 3600,
+            os.environ.get("GPU_NAME", ""),
+        )
+    elif stage == "vits":
+        sh("python scripts/train_vits.py")
+    elif stage == "eval":
+        sh("python scripts/train_vits.py")  # budget exhausted -> just pulls the final checkpoint
+        sh("python scripts/export.py --out exports/vits_5b")
+        sh("python scripts/export.py --base --out exports/baseline_openbible")
+        sh("python scripts/evaluate.py --systems baseline_openbible vits_5b")
+        sh("python scripts/evaluate.py --all-sentences --systems baseline_openbible vits_5b")
+        sh("python scripts/make_mos_sheet.py")
+        sh(
+            'python -c "from hub_sync import resolve_repo; from huggingface_hub import HfApi; import os; '
+            "a=HfApi(token=os.environ['HF_TOKEN']); r=resolve_repo('me/lingala-tts-checkpoints'); "
+            "a.upload_folder(repo_id=r, folder_path='exports', path_in_repo='exports'); "
+            "a.upload_folder(repo_id=r, folder_path='eval', path_in_repo='eval')\""
+        )
+    elif stage == "llm":
+        sh("python scripts/train_llm.py")
+        sh("python scripts/evaluate.py --systems llm_5c")
+
+
+if __name__ == "__main__":
+    main()
