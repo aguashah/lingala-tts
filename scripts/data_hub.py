@@ -5,8 +5,8 @@ ready-to-train data in minutes instead of re-downloading 13 GB and re-cleaning.
 The repo must stay PRIVATE or be published under CC-BY-SA-4.0 with attribution
 (it contains adapted CC-BY-SA audio).
 
-    python scripts/data_hub.py push --repo aguashah/lingala-tts-data
-    python scripts/data_hub.py pull --repo aguashah/lingala-tts-data
+    python scripts/data_hub.py push --repo me/lingala-tts-data
+    python scripts/data_hub.py pull --repo me/lingala-tts-data
 """
 
 from __future__ import annotations
@@ -66,12 +66,14 @@ def push(api, repo: str, data: Path, chunk: int = CHUNK) -> int:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=["push", "pull"])
-    p.add_argument("--repo", default="aguashah/lingala-tts-data")
+    p.add_argument("--repo", default="me/lingala-tts-data")
     p.add_argument("--data-dir", default="data")
     a = p.parse_args()
     from huggingface_hub import HfApi, snapshot_download
 
     token = os.environ.get("HF_TOKEN")
+    if a.repo.startswith("me/"):
+        a.repo = f"{HfApi(token=token).whoami()['name']}/{a.repo[3:]}"
     if a.action == "push":
         push(HfApi(token=token), a.repo, Path(a.data_dir))
     else:

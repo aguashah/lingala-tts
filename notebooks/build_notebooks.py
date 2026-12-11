@@ -82,7 +82,7 @@ DATA = nb(
 
 **Accelerator: None** (CPU sessions don't use GPU quota). **Internet: on.** Secrets: `HF_TOKEN` (write). Code: attach `lingala-tts.bundle` as a dataset (*Add Input*), or add a `GITHUB_TOKEN` secret.
 Before the first run, accept the AfriVoice gate once on huggingface.co with the same HF account.
-Output: processed data pushed to the private HF dataset `aguashah/lingala-tts-data`. Every step is resumable: just re-run all.
+Output: processed data pushed to the private HF dataset `me/lingala-tts-data`. Every step is resumable: just re-run all.
 """,
         ),
         ("code", SETUP),
@@ -126,7 +126,7 @@ Borderline transcripts (CER 0.15–0.30) land in `review/borderline.csv`: downlo
             "code",
             "!python scripts/data_hub.py push\n"
             "from hub_sync import ledger_add\n"
-            "print(ledger_add('aguashah/lingala-tts-checkpoints', 'data_align', (time.time()-SESSION_T0)/3600, os.environ['GPU_NAME']))",
+            "print(ledger_add('me/lingala-tts-checkpoints', 'data_align', (time.time()-SESSION_T0)/3600, os.environ['GPU_NAME']))",
         ),
         ("code", "from IPython.display import FileLink; FileLink('review/borderline.csv')"),
     ]
@@ -176,8 +176,9 @@ Just start a new session to continue. When `budget exhausted` prints, run the ex
             "# push exports + eval audio so nothing is lost when the session ends\n"
             "from huggingface_hub import HfApi\n"
             "api = HfApi(token=os.environ['HF_TOKEN'])\n"
-            "api.upload_folder(repo_id='aguashah/lingala-tts-checkpoints', folder_path='exports', path_in_repo='exports')\n"
-            "api.upload_folder(repo_id='aguashah/lingala-tts-checkpoints', folder_path='eval/results', path_in_repo='eval_results')",
+            "from hub_sync import resolve_repo\n"
+            "api.upload_folder(repo_id=resolve_repo('me/lingala-tts-checkpoints'), folder_path='exports', path_in_repo='exports')\n"
+            "api.upload_folder(repo_id=resolve_repo('me/lingala-tts-checkpoints'), folder_path='eval/results', path_in_repo='eval_results')",
         ),
     ]
 )
@@ -213,7 +214,8 @@ Checkpoints (adapter + optimizer + step) go to the Hub every 30 min; budget 8 GP
         (
             "code",
             "from huggingface_hub import HfApi\n"
-            "HfApi(token=os.environ['HF_TOKEN']).upload_folder(repo_id='aguashah/lingala-tts-checkpoints',\n"
+            "from hub_sync import resolve_repo\n"
+            "HfApi(token=os.environ['HF_TOKEN']).upload_folder(repo_id=resolve_repo('me/lingala-tts-checkpoints'),\n"
             "    folder_path='eval/results', path_in_repo='eval_results')",
         ),
     ]

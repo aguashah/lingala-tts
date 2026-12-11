@@ -11,8 +11,10 @@ paths:
   exports: exports           # ONNX etc. (gitignored)
 
 hub:
-  # Private HF model repo for checkpoints and resume. Create it once (private).
-  checkpoint_repo: aguashah/lingala-tts-checkpoints
+  # Private HF repos for checkpoints/resume and processed data (created automatically, private).
+  # "me/" = the account that owns HF_TOKEN, so any account works without editing this file.
+  checkpoint_repo: me/lingala-tts-checkpoints
+  data_repo: me/lingala-tts-data
   push_every_minutes: 30
 
 sources:

@@ -9,7 +9,7 @@ Budget: Kaggle gives ~30 GPU h/week (T4 or P100). This plan needs **~30 GPU h in
 | 1 (+2) | `5b_vits_finetune_kaggle` | T4 | ≤ 20 (budget enforced) |
 | 2 | `5c_qwen3tts_lora_kaggle` | T4 | ≤ 8 (budget enforced) |
 
-All GPU time is logged to `gpu_hours.json` in the private HF repo `aguashah/lingala-tts-checkpoints`. The training scripts read it and stop when the stage budget is used up.
+All GPU time is logged to `gpu_hours.json` in the private HF repo `<your HF user>/lingala-tts-checkpoints` (`me/` in config.yaml = the account that owns `HF_TOKEN`). The training scripts read it and stop when the stage budget is used up.
 
 ## One-time setup (≈10 min)
 
@@ -23,7 +23,7 @@ All GPU time is logged to `gpu_hours.json` in the private HF repo `aguashah/ling
 
 Open the notebook and click **Run all**. That's it. Every notebook is idempotent:
 
-- `00` downloads → cleans → pushes processed data (FLAC + manifests) to the private dataset `aguashah/lingala-tts-data`. If the session dies, re-run: downloads resume over HTTP, and finished sources are skipped.
+- `00` downloads → cleans → pushes processed data (FLAC + manifests) to the private dataset `me/lingala-tts-data`. If the session dies, re-run: downloads resume over HTTP, and finished sources are skipped.
 - `01` pulls the data, runs the ASR CER filter, normalizes text, builds the 75/25 mix and pushes it back. Download `review/borderline.csv` at the end for native review.
 - `5b` / `5c` pull data plus the newest checkpoint, train, and push a checkpoint **every 30 minutes**. They stop on their own before Kaggle's 12 h limit.
 

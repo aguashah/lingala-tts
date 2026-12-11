@@ -271,3 +271,15 @@ def test_download_hf_streams_parquet(tmp_path, monkeypatch):
     assert [r["text"] for r in out] == ["mbote"]  # empty text and non-ln rows dropped
     assert out[0]["duration"] == 2.0 and out[0]["speaker"] == "waxal_s1"
     assert (tmp_path / "raw" / "waxal" / "u1.flac").exists()
+
+
+def test_resolve_repo_uses_token_owner(monkeypatch):
+    import hub_sync
+
+    class Api:
+        def whoami(self):
+            return {"name": "junoplans"}
+
+    monkeypatch.setattr(hub_sync, "_api", lambda: Api())
+    assert hub_sync.resolve_repo("me/lingala-tts-checkpoints") == "junoplans/lingala-tts-checkpoints"
+    assert hub_sync.resolve_repo("org/x") == "org/x"

@@ -28,8 +28,15 @@ def _api():
     return HfApi(token=os.environ.get("HF_TOKEN"))
 
 
+def resolve_repo(repo: str) -> str:
+    """'me/name' -> '<owner of HF_TOKEN>/name'. Other ids pass through unchanged."""
+    if repo.startswith("me/"):
+        return f"{_api().whoami()['name']}/{repo[3:]}"
+    return repo
+
+
 def ensure_repo(repo: str) -> None:
-    _api().create_repo(repo, repo_type="model", private=True, exist_ok=True)
+    _api().create_repo(resolve_repo(repo), repo_type="model", private=True, exist_ok=True)
 
 
 def newest_checkpoint(run_dir: Path) -> Path | None:
@@ -45,6 +52,7 @@ def newest_checkpoint(run_dir: Path) -> Path | None:
 
 def pull_run(repo: str, subdir: str, local_dir: Path) -> Path | None:
     """Fetch <subdir>/ from the hub. Returns the local run dir, or None if nothing to resume."""
+    repo = resolve_repo(repo)
     from huggingface_hub import snapshot_download
     from huggingface_hub.utils import RepositoryNotFoundError
 
@@ -69,6 +77,7 @@ def push_now(
     ck = newest_checkpoint(run_dir)
     if ck is None:
         return None
+    repo = resolve_repo(repo)
     api = _api()
     if ck.is_dir():  # HF-style checkpoint folder (LLM LoRA)
         api.upload_folder(
@@ -132,6 +141,7 @@ class HubPusher:
 def ledger_add(repo: str, stage: str, hours: float, gpu: str = "") -> dict:
     from huggingface_hub import hf_hub_download
 
+    repo = resolve_repo(repo)
     api = _api()
     try:
         path = hf_hub_download(repo, "gpu_hours.json", token=os.environ.get("HF_TOKEN"))
@@ -164,6 +174,7 @@ def ledger_add(repo: str, stage: str, hours: float, gpu: str = "") -> dict:
 def stage_hours(repo: str, stage: str) -> float:
     from huggingface_hub import hf_hub_download
 
+    repo = resolve_repo(repo)
     try:
         path = hf_hub_download(repo, "gpu_hours.json", token=os.environ.get("HF_TOKEN"))
         return float(json.loads(Path(path).read_text()).get("by_stage", {}).get(stage, 0.0))
