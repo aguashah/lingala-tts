@@ -41,6 +41,9 @@ Done
   The stage then failed on the GPU-hours ledger (checkpoint repo did not exist yet), so `&& vits` never ran. Fixed: ledger creates the repo and can't fail the stage.
   Next commit skips the ASR pass (aligned.jsonl is on HF) and goes straight to VITS.
 
+- 2026-12-11 17:19: commit v4: align stage skipped the ASR pass as intended; train_vits stopped at start: Coqui Trainer refuses 2 visible GPUs (T4 x2).
+  Fixed: kaggle_run pins CUDA_VISIBLE_DEVICES=0 (one T4). ~0.07 GPU h.
+
 Not done yet
-- 5b VITS (commit v4), then eval, then 5c
+- 5b VITS (commit v5), then eval, then 5c
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

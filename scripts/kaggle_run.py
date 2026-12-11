@@ -71,6 +71,9 @@ def main() -> None:
     t0 = time.time()
     secrets()
     os.environ["PYTHONPATH"] = f"{ROOT / 'src'}:{ROOT / 'scripts'}"
+    # Kaggle "T4 x2": Coqui's Trainer refuses to start with 2 visible GPUs unless launched via
+    # trainer.distribute. One T4 is enough for this fine-tune and keeps resume logic simple.
+    os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
     sh(
         f'pip -q install -e ".[{EXTRAS[stage]}]"'
         + (" speechbrain" if stage in ("align", "eval", "llm") else "")
