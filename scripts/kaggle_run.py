@@ -28,6 +28,7 @@ EXTRAS = {
     "align": "audio,asr,train,data",
     "vits": "audio,train,export,data",
     "eval": "audio,asr,train,export,data",
+    "sweep": "audio,asr,train,data",
     "llm": "audio,llm,asr,data",
 }
 
@@ -76,7 +77,7 @@ def main() -> None:
     os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
     sh(
         f'pip -q install -e ".[{EXTRAS[stage]}]"'
-        + (" speechbrain" if stage in ("align", "eval", "llm") else "")
+        + (" speechbrain" if stage in ("align", "eval", "llm", "sweep") else "")
     )
     data_dir()
     if stage == "data":
@@ -122,6 +123,8 @@ def main() -> None:
             "a.upload_folder(repo_id=r, folder_path='exports', path_in_repo='exports'); "
             "a.upload_folder(repo_id=r, folder_path='eval', path_in_repo='eval')\""
         )
+    elif stage == "sweep":
+        sh("python scripts/ckpt_sweep.py --n 8")
     elif stage == "llm":
         sh("python scripts/train_llm.py")
         sh("python scripts/evaluate.py --systems llm_5c")

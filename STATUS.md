@@ -54,6 +54,11 @@ Done
 - Kaggle's weekly GPU quota reset on Saturday morning (00:00 / 30 h).
 - Fixed the same GPU-tensor `.numpy()` bug in evaluate.py (speaker similarity) and export.py before running eval.
 
+- 2026-12-12 19:35: eval commit v7 (48 min GPU) finished. Held-out 50 sentences, ASR round-trip CER / ECAPA speaker sim / mean duration:
+  baseline_openbible 0.022 / 0.765 / 3.3 s; **vits_5b (final step ~54k) 0.710 / 0.206 / 9.6 s -> 5b got much worse than the base.**
+  Outputs ~3x too long, voice drifted. Diagnosing: scripts/ckpt_sweep.py scores checkpoints from the HF history (steps 1k..54k) to find
+  where quality broke, so we can ship the best checkpoint (early stopping) and fix the recipe.
+
 Not done yet
-- eval (commit v7: ONNX export, CER on 50 held-out, speaker sim, MOS audio), then 5c (<= 6 h)
+- 5b: checkpoint sweep (commit v8), pick best / fix recipe; then 5c (<= 8 h); MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)
