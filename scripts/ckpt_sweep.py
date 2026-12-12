@@ -26,15 +26,15 @@ from lingala_tts.config import base_parser, load_config
 from lingala_tts.lingala_text import normalize, normalize_for_asr
 from lingala_tts.metrics import cer, mean_ci95
 
-STAGE = "vits_5b"
-TITLE_RE = re.compile(rf"{STAGE}: checkpoint_(\d+)\.pth")
+STAGE = "vits_5b"  # overridden by train_vits.stage
 
 
-def history(api, repo: str) -> list[tuple[int, str]]:
+def history(api, repo: str, stage: str = STAGE) -> list[tuple[int, str]]:
     """(step, commit_id) for every checkpoint push, oldest first, one entry per step."""
+    title_re = re.compile(rf"{re.escape(stage)}: checkpoint_(\d+)\.pth")
     seen: dict[int, str] = {}
     for c in api.list_repo_commits(repo):
-        m = TITLE_RE.search(c.title or "")
+        m = title_re.search(c.title or "")
         if m:
             seen.setdefault(int(m.group(1)), c.commit_id)
     return sorted(seen.items())
@@ -78,6 +78,8 @@ def main() -> None:
     p.add_argument("--n", type=int, default=8, help="number of checkpoints to score")
     a = p.parse_args()
     cfg = load_config(a.config, a.overrides)
+    global STAGE
+    STAGE = cfg["train_vits"].get("stage", STAGE)
     import librosa
     from evaluate import SpeakerEncoder, load_sentences, reference_voice
     from hub_sync import resolve_repo
@@ -89,7 +91,7 @@ def main() -> None:
     token = os.environ.get("HF_TOKEN")
     api = HfApi(token=token)
     repo = resolve_repo(cfg["hub"]["checkpoint_repo"])
-    steps = history(api, repo)
+    steps = history(api, repo, STAGE)
     print(f"[sweep] {len(steps)} checkpoints in history: {[s for s, _ in steps][:5]} ... {steps[-1][0]}")
     chosen = pick(steps, a.n)
     print(f"[sweep] scoring steps {[s for s, _ in chosen]}")
@@ -145,7 +147,7 @@ def main() -> None:
     res["best_step"] = best
     out.write_text(json.dumps(res, indent=2))
     print(f"[sweep] best checkpoint by CER: step {best} -> {res[best]}")
-    api.upload_file(path_or_fileobj=str(out), path_in_repo="eval/ckpt_sweep.json", repo_id=repo)
+    api.upload_file(path_or_fileobj=str(out), path_in_repo=f"eval/ckpt_sweep_{STAGE}.json", repo_id=repo)
 
 
 if __name__ == "__main__":
