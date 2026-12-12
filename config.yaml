@@ -100,12 +100,13 @@ mix:
 train_vits:
   base_model: tts_models/lin/openbible/vits
   base_url: https://github.com/coqui-ai/TTS/releases/download/v0.6.2_models/tts_models--lin--openbible--vits.zip
+  stage: vits_5b2            # run 2: base loaded via Vits.load_checkpoint (run 1 "vits_5b" had a partial init)
   batch_size: 24
   eval_batch_size: 8
   lr_gen: 5.0e-5
   lr_disc: 5.0e-5
   epochs: 1000               # bounded by max_gpu_hours instead
-  max_gpu_hours: 20
+  max_gpu_hours: 7          # run 1 spent 20 h with a broken init; fine-tuning from a correct init converges fast
   session_max_hours: 11.5    # Kaggle session limit is 12 h
   save_step: 1000            # ~10-15 min on a T4; hub push every 30 min
   mixed_precision: true

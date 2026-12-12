@@ -59,6 +59,15 @@ Done
   Outputs ~3x too long, voice drifted. Diagnosing: scripts/ckpt_sweep.py scores checkpoints from the HF history (steps 1k..54k) to find
   where quality broke, so we can ship the best checkpoint (early stopping) and fix the recipe.
 
+- 2026-12-12 20:25: checkpoint sweep (commit v8, 6 min GPU), torch inference, 50 held-out sentences, CER / speaker sim / mean dur / rms:
+  base 0.022 / 0.766 / 3.26 s / 0.120; step 1k 0.153 / 0.277 / 2.20 s / 0.050; 4k 0.186 / 0.235; 11k 0.222 / 0.257; 34k 0.216 / 0.259 / 2.88 s; 57.8k 0.338 / 0.212 / 5.21 s / 0.041.
+  The voice was already gone at step 1,000 -> not over-training but a broken start. Root cause: the 2022 openbible checkpoint stores
+  weight-norm layers as weight_g/weight_v; Coqui's Trainer `restore_path` fell back to a *partial* load and left all 354 weight-normed
+  layers (HiFi-GAN decoder, flow, posterior encoder) randomly initialised. So run 1 was mostly training a vocoder from scratch.
+  Fix: load the base with Vits.load_checkpoint(strict=True) (maps legacy keys) and hand the model to the Trainer; a probe checks the
+  base synthesises speech after loading and that the Trainer didn't change the weights. Verified locally (probe rms 0.121).
+- Run 2 = stage `vits_5b2`, budget 7 GPU h (run 1's 20 h are written off).
+
 Not done yet
-- 5b: checkpoint sweep (commit v8), pick best / fix recipe; then 5c (<= 8 h); MOS sheet needs native raters
+- 5b run 2 (commit v9, 7 h) -> sweep its checkpoints -> eval; then 5c (<= 8 h); MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from lingala_tts.config import base_parser, load_config
 
-STAGE = "vits_5b"
+STAGE = "vits_5b"  # overridden by train_vits.stage in config.yaml
 TEST_SENTENCES = [
     ["mbote, ozali malamu?"],
     ["ntalo ya mampa ezali boni lelo na zando?"],
@@ -62,6 +62,19 @@ def lala_formatter(root_path, meta_file, **kwargs):
                     }
                 )
     return items
+
+
+def base_load_probe(model) -> dict:
+    """Snapshot one weight-normed decoder tensor + a quick synthesis RMS (catches a partial load)."""
+    import torch
+
+    k = next(n for n in model.state_dict() if n.startswith("waveform_decoder") and "original1" in n)
+    model.eval()
+    ids = model.tokenizer.text_to_ids("mbote, ozali malamu?")
+    with torch.no_grad():
+        y = model.inference(torch.tensor([ids]))["model_outputs"].detach().cpu().numpy()
+    model.train()
+    return {"key": k, "value": model.state_dict()[k].detach().cpu().clone(), "rms": float((y**2).mean() ** 0.5)}
 
 
 def build_config(base_cfg: Path, cfg: dict, out: Path, smoke: bool):
@@ -117,6 +130,8 @@ def main() -> None:
     a = p.parse_args()
     cfg = load_config(a.config, a.overrides)
     tv, hub = cfg["train_vits"], cfg["hub"]
+    global STAGE
+    STAGE = tv.get("stage", STAGE)
     runs = Path(cfg["paths"]["runs"]).resolve()
     use_hub = not a.no_hub
 
@@ -136,6 +151,7 @@ def main() -> None:
         budget_h -= used
     session_limit_s = min(tv["session_max_hours"], budget_h) * 3600
 
+    import torch
     from trainer import Trainer, TrainerArgs
     from TTS.tts.datasets import load_tts_samples
     from TTS.tts.models.vits import Vits
@@ -157,11 +173,22 @@ def main() -> None:
     else:
         ckpt, base_cfg = fetch_base(tv["base_url"], runs / "base_openbible")
         config = build_config(base_cfg, cfg, runs, a.smoke)
-        args.restore_path = str(ckpt)
         out_dir = runs
 
     train, val = load_tts_samples(config, eval_split=True, formatter=lala_formatter)  # coqui-tts>=0.28 API
     model = Vits.init_from_config(config)  # builds audio processor + tokenizer from config
+    probe = None
+    if not args.continue_path:
+        # Do NOT use TrainerArgs.restore_path for the base: the 2022 openbible checkpoint stores
+        # weight-norm layers as weight_g/weight_v, and the Trainer's restore silently fell back to a
+        # *partial* load (all 354 weight-normed layers - decoder, flow, posterior encoder -
+        # left random). That ruined the first 5b run. Vits.load_checkpoint maps the legacy keys.
+        model.load_checkpoint(config, str(ckpt), strict=True)
+        model.train()
+        probe = base_load_probe(model)
+        print(f"[5b] base weights loaded (strict); probe rms={probe['rms']:.3f}")
+        if probe["rms"] < 0.02:
+            raise SystemExit("[5b] base model produced near-silence after loading - refusing to train")
 
     t0 = time.time()
     pusher = None
@@ -195,6 +222,10 @@ def main() -> None:
         eval_samples=val,
         callbacks={"on_train_step_end": on_step_end},
     )
+    if probe is not None:  # the Trainer must not re-initialise or partially reload the weights
+        k = probe["key"]
+        if not torch.equal(trainer.model.state_dict()[k].detach().cpu(), probe["value"]):
+            raise SystemExit(f"[5b] weights changed between load and Trainer init ({k})")
     if use_hub:
         from hub_sync import HubPusher
 
