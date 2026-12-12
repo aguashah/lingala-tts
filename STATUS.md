@@ -50,6 +50,10 @@ Done
 - 2026-12-12 06:45: Kaggle had signed the Bot Bot account out; signed back in via Google. Commit v6 started: resumes 5b from HF for the remaining ~8.5 h of the 20 h budget.
 - 5c LoRA budget lowered 8 -> 6 GPU h so the whole week fits in Kaggle's 30 h (used ~13.2 h so far incl. failed runs).
 
+- 2026-12-12 10:00-18:34: commit v6 (after ~3 h in Kaggle's GPU queue) resumed 5b from checkpoint ~31k; budget reached: vits_5b = 20.0 GPU h total (ledger), last checkpoint ~step 54k.
+- Kaggle's weekly GPU quota reset on Saturday morning (00:00 / 30 h).
+- Fixed the same GPU-tensor `.numpy()` bug in evaluate.py (speaker similarity) and export.py before running eval.
+
 Not done yet
-- 5b VITS (commit v6, ~8.5 h), then eval (export ONNX, CER, speaker sim, MOS sheet), then 5c (<= 6 h)
+- eval (commit v7: ONNX export, CER on 50 held-out, speaker sim, MOS audio), then 5c (<= 6 h)
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

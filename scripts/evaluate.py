@@ -114,7 +114,7 @@ class SpeakerEncoder:
         if self.kind == "ecapa":
             import torch
 
-            v = self.enc.encode_batch(torch.from_numpy(y16).unsqueeze(0)).squeeze().numpy()
+            v = self.enc.encode_batch(torch.from_numpy(y16).unsqueeze(0)).squeeze().detach().cpu().numpy()
         else:
             m = librosa.feature.mfcc(y=y16, sr=16000, n_mfcc=24)
             v = np.concatenate([m.mean(1), m.std(1)])

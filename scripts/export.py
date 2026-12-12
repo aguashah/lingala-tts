@@ -149,7 +149,7 @@ def main() -> None:
     onnx_s = time.time() - t
     model.inference_noise_scale, model.inference_noise_scale_dp, model.length_scale = 0.0, 0.0, 1.0
     with torch.no_grad():
-        wav_pt = model.inference(torch.tensor(ids))["model_outputs"].numpy().reshape(-1)
+        wav_pt = model.inference(torch.tensor(ids))["model_outputs"].detach().cpu().numpy().reshape(-1)
     n = min(len(wav_onnx), len(wav_pt))
     corr = float(np.corrcoef(wav_onnx[:n], wav_pt[:n])[0, 1]) if n > 100 else float("nan")
 
