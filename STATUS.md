@@ -46,6 +46,10 @@ Done
 
 - 2026-12-11 18:41: commit v5 queued ~25 min for a free T4, now running 21 min (past the 4 min align stage) -> VITS 5b training.
 
+- 2026-12-12 05:56: commit v5 stopped cleanly at its 11.5 h session limit; ledger: vits_5b 11.51 h. Last checkpoints ~step 31k on HF (2,700 steps/h on one T4).
+- 2026-12-12 06:45: Kaggle had signed the Bot Bot account out; signed back in via Google. Commit v6 started: resumes 5b from HF for the remaining ~8.5 h of the 20 h budget.
+- 5c LoRA budget lowered 8 -> 6 GPU h so the whole week fits in Kaggle's 30 h (used ~13.2 h so far incl. failed runs).
+
 Not done yet
-- 5b VITS (running in commit v5; Kaggle stops a commit at 12 h, then recommit resumes from the HF checkpoint), then eval, then 5c
+- 5b VITS (commit v6, ~8.5 h), then eval (export ONNX, CER, speaker sim, MOS sheet), then 5c (<= 6 h)
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

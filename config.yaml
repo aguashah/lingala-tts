@@ -123,7 +123,7 @@ train_llm:
   batch_size: 4
   grad_accum: 8
   lr: 1.0e-4
-  max_gpu_hours: 8
+  max_gpu_hours: 6          # Kaggle week: ~30 h - 5b 20 h - data/align/eval ~3 h
   session_max_hours: 11.5
   speaker_name: lala_lin
 
