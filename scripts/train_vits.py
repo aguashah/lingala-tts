@@ -74,7 +74,11 @@ def base_load_probe(model) -> dict:
     with torch.no_grad():
         y = model.inference(torch.tensor([ids]))["model_outputs"].detach().cpu().numpy()
     model.train()
-    return {"key": k, "value": model.state_dict()[k].detach().cpu().clone(), "rms": float((y**2).mean() ** 0.5)}
+    return {
+        "key": k,
+        "value": model.state_dict()[k].detach().cpu().clone(),
+        "rms": float((y**2).mean() ** 0.5),
+    }
 
 
 def build_config(base_cfg: Path, cfg: dict, out: Path, smoke: bool):
