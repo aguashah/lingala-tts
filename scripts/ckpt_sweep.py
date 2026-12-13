@@ -68,8 +68,9 @@ class Torchvits:
     def synth(self, text: str) -> np.ndarray:
         ids = self.model.tokenizer.text_to_ids(normalize(text))
         x = self.torch.tensor([ids], device=self.dev)
+        aux = {"speaker_ids": self.torch.tensor([0], device=self.dev)} if self.model.num_speakers > 1 else {}
         with self.torch.no_grad():
-            y = self.model.inference(x)["model_outputs"]
+            y = self.model.inference(x, aux_input=aux)["model_outputs"]
         return y.detach().cpu().numpy().reshape(-1).astype(np.float32)
 
 

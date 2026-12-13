@@ -50,13 +50,14 @@ def lala_formatter(root_path, meta_file, **kwargs):
     items = []
     with open(os.path.join(root_path, meta_file), encoding="utf-8") as f:
         for line in f:
-            path, _, text = line.rstrip("\n").partition("|")
+            path, _, rest = line.rstrip("\n").partition("|")
+            text, _, speaker = rest.partition("|")
             if path and text:
                 items.append(
                     {
                         "text": text,
                         "audio_file": path,
-                        "speaker_name": "lala",
+                        "speaker_name": speaker or "lala",
                         "root_path": root_path,
                         "audio_unique_name": Path(path).stem,
                     }
@@ -71,8 +72,9 @@ def base_load_probe(model) -> dict:
     k = next(n for n in model.state_dict() if n.startswith("waveform_decoder") and "original1" in n)
     model.eval()
     ids = model.tokenizer.text_to_ids("mbote, ozali malamu?")
+    aux = {"speaker_ids": torch.tensor([0])} if getattr(model, "num_speakers", 0) > 1 else {}
     with torch.no_grad():
-        y = model.inference(torch.tensor([ids]))["model_outputs"].detach().cpu().numpy()
+        y = model.inference(torch.tensor([ids]), aux_input=aux)["model_outputs"].detach().cpu().numpy()
     model.train()
     return {
         "key": k,
@@ -81,17 +83,49 @@ def base_load_probe(model) -> dict:
     }
 
 
-def subset_csv(man: Path, part: str, domains: list[str]) -> str:
-    """Write <part>_<domains>.csv (same 'abs_path|text' format) keeping only the given domains."""
+def subset_csv(man: Path, part: str, domains: list[str] | None, speakers: bool = False) -> str:
+    """Write a Coqui csv ('abs_path|text[|speaker]') from <part>.jsonl, optionally keeping only `domains`."""
     from lingala_tts.manifest import read_manifest
 
-    name = f"{part}_{'_'.join(domains)}.csv"
-    rows = [r for r in read_manifest(man / f"{part}.jsonl") if r["domain"] in domains]
+    name = f"{part}_{'_'.join(domains or ['all'])}{'_spk' if speakers else ''}.csv"
+    rows = [r for r in read_manifest(man / f"{part}.jsonl") if not domains or r["domain"] in domains]
     with open(man / name, "w", encoding="utf-8") as f:
         for r in rows:
-            f.write(f"{Path(r['audio']).resolve()}|{r['text_norm']}\n")
-    print(f"[5b] {part}: {len(rows)} utts from domains {domains} -> {name}")
+            spk = f"|{r['speaker']}" if speakers else ""
+            f.write(f"{Path(r['audio']).resolve()}|{r['text_norm']}{spk}\n")
+    print(f"[5b] {part}: {len(rows)} utts (domains {domains or 'all'}) -> {name}")
     return name
+
+
+def speaker_list(man: Path, bible_speaker: str) -> list[str]:
+    """All speakers in train+val, the Bible (base) voice first so it gets speaker id 0."""
+    from lingala_tts.manifest import read_manifest
+
+    spk = {r["speaker"] for part in ("train", "val") for r in read_manifest(man / f"{part}.jsonl")}
+    return [bible_speaker] + sorted(spk - {bible_speaker})
+
+
+def load_base_into_multispeaker(model, ckpt: Path) -> list[str]:
+    """Load single-speaker base weights into a speaker-conditioned VITS so that, for any speaker,
+    step 0 reproduces the base exactly: emb_g stays random, every *new* conditioning layer is
+    zero-initialised (weights/biases; for weight-norm layers the magnitude `original0`), so g has
+    no effect until training learns it - and gradients still flow (emb_g != 0)."""
+    import torch
+
+    state = torch.load(str(ckpt), map_location="cpu", weights_only=False)["model"]
+    res = model.load_state_dict(state, strict=False)
+    if res.unexpected_keys:
+        raise SystemExit(f"[5b] unexpected keys loading base: {res.unexpected_keys[:5]}")
+    sd = model.state_dict()
+    zeroed = []
+    with torch.no_grad():
+        for k in res.missing_keys:
+            if k.startswith("emb_g") or k.endswith("original1"):
+                continue
+            sd[k].zero_()
+            zeroed.append(k)
+    print(f"[5b] base -> multi-speaker: {len(res.missing_keys)} new tensors, {len(zeroed)} zero-initialised")
+    return zeroed
 
 
 def build_config(base_cfg: Path, cfg: dict, out: Path, smoke: bool):
@@ -106,8 +140,17 @@ def build_config(base_cfg: Path, cfg: dict, out: Path, smoke: bool):
     man = Path(cfg["paths"]["manifests"]).resolve()
     rel = man.relative_to(root)
     train_csv, val_csv = "train.csv", "val.csv"
-    if tv.get("domains"):  # e.g. [bible]: train on a subset of the prepared mix
-        train_csv, val_csv = (subset_csv(man, part, tv["domains"]) for part in ("train", "val"))
+    multi = bool(tv.get("speaker_conditioning"))
+    if tv.get("domains") or multi:  # subset of the prepared mix and/or a speaker column
+        train_csv, val_csv = (subset_csv(man, part, tv.get("domains"), multi) for part in ("train", "val"))
+    if multi:
+        # Runs 1-3: single-speaker VITS + 25% audio from 40 other speakers -> averaged voice within 500 steps.
+        # Run 4 (Bible-only) kept the voice. So condition on speaker; synthesize with id 0 (Bible voice).
+        c.speakers = speaker_list(man, tv.get("bible_speaker", "bibletts_lin"))
+        c.use_speaker_embedding = True
+        c.model_args.use_speaker_embedding = True
+        c.model_args.num_speakers = len(c.speakers)
+        c.num_speakers = len(c.speakers)
     c.datasets = [
         BaseDatasetConfig(
             formatter="ljspeech",
@@ -204,10 +247,13 @@ def main() -> None:
         # weight-norm layers as weight_g/weight_v, and the Trainer's restore silently fell back to a
         # *partial* load (all 354 weight-normed layers - decoder, flow, posterior encoder -
         # left random). That ruined the first 5b run. Vits.load_checkpoint maps the legacy keys.
-        model.load_checkpoint(config, str(ckpt), strict=True)
+        if getattr(config.model_args, "use_speaker_embedding", False):
+            load_base_into_multispeaker(model, ckpt)
+        else:
+            model.load_checkpoint(config, str(ckpt), strict=True)
         model.train()
         probe = base_load_probe(model)
-        print(f"[5b] base weights loaded (strict); probe rms={probe['rms']:.3f}")
+        print(f"[5b] base weights loaded; probe rms={probe['rms']:.3f}")
         if probe["rms"] < 0.02:
             raise SystemExit("[5b] base model produced near-silence after loading - refusing to train")
 

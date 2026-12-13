@@ -100,14 +100,16 @@ mix:
 train_vits:
   base_model: tts_models/lin/openbible/vits
   base_url: https://github.com/coqui-ai/TTS/releases/download/v0.6.2_models/tts_models--lin--openbible--vits.zip
-  stage: vits_5b4            # run 4 (diagnostic): Bible-only data. Runs 1-3 (mix with 25% other speakers) lost the voice within 500 steps
-  domains: [bible]           # empty/absent = full mix from prepare_train
+  stage: vits_5b5            # run 5: speaker-conditioned on the full mix (run 4 Bible-only kept the voice -> speaker mixing was the bug)
+  speaker_conditioning: true # speaker embedding; new layers zero-init so step 0 == base; synthesize with id 0 (Bible voice)
+  bible_speaker: bibletts_lin
+  domains: []                # empty = full mix from prepare_train
   batch_size: 24
   eval_batch_size: 8
   lr_gen: 5.0e-5
   lr_disc: 5.0e-5
   epochs: 1000               # bounded by max_gpu_hours instead
-  max_gpu_hours: 1.2        # diagnostic
+  max_gpu_hours: 4
   session_max_hours: 11.5    # Kaggle session limit is 12 h
   save_step: 500
   mixed_precision: true      # run 3 showed fp32 collapses the same way, so AMP is not the cause; fp16 is ~2x faster

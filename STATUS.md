@@ -82,6 +82,12 @@ Done
   If the voice holds -> proper fix = speaker-conditioned fine-tune (speaker embedding, new conditioning layers zero-initialised
   so the model starts exactly at the base, inference with the Bible speaker id).
 
+- 2026-12-13 09:00: run 4 (Bible-only, fp16, 1.3 GPU h) KEEPS the voice: base 0.018 / 0.772; steps 500-3383: CER 0.020-0.023,
+  speaker sim 0.770-0.780 (outputs ~-4 dB quieter: our -23 LUFS targets). **Root cause of runs 1-3 confirmed: speaker mixing.**
+- Run 5 (stage vits_5b5): speaker-conditioned VITS on the full mix (66+1 speakers via speaker embedding). New conditioning layers
+  zero-initialised -> step 0 reproduces the base exactly (verified locally: max |diff| 0.0 for speaker ids 0 and 5). Inference/ONNX
+  use speaker id 0 = Bible voice (`sid` input). 4 GPU h, then sweep.
+
 Not done yet
-- 5b run 4 diagnostic (commit v11) -> sweep; then speaker-conditioned run or fallback; eval; 5c; MOS sheet needs native raters
+- 5b run 5 (commit v12) -> sweep -> eval (best checkpoint) -> 5c with the remaining ~5 h; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

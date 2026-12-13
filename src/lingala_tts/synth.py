@@ -67,6 +67,7 @@ class OnnxVits:
             "input": np.array([ids], dtype=np.int64),
             "input_lengths": np.array([len(ids)], dtype=np.int64),
             "scales": np.array([noise_scale, length_scale, noise_scale_w], dtype=np.float32),
+            "sid": np.array([0], dtype=np.int64),  # speaker-conditioned exports: id 0 = Bible voice
         }
         feeds = {k: v for k, v in feeds.items() if k in self.input_names}
         wav = self.sess.run(None, feeds)[0]
