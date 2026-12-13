@@ -75,6 +75,13 @@ Done
   pushed every 15 min, then the sweep. Other suspects if fp32 also fails: loudness (-23 LUFS targets vs louder base data),
   25% other speakers, optimizer re-init.
 
+- 2026-12-13 07:20: run 3 (fp32, 2.2 GPU h): collapses the same way (step 500: CER 0.171 / sim 0.358; 1k: 0.259 / 0.175). fp16 is not the cause.
+  Training losses look normal (loss_mel ~14-15 from 17.6 at step 0, no divergence) and save/load + inference config are verified
+  identical to the base. Leading hypothesis: single-speaker VITS (no speaker conditioning) + 25% audio from 40 other speakers ->
+  the prior learns an averaged voice. Run 4 (stage vits_5b4): Bible-only data, fp16, 1.2 h diagnostic.
+  If the voice holds -> proper fix = speaker-conditioned fine-tune (speaker embedding, new conditioning layers zero-initialised
+  so the model starts exactly at the base, inference with the Bible speaker id).
+
 Not done yet
-- 5b run 3 diagnostic (commit v10) -> sweep -> extend or change recipe; then eval, 5c; MOS sheet needs native raters
+- 5b run 4 diagnostic (commit v11) -> sweep; then speaker-conditioned run or fallback; eval; 5c; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

@@ -81,6 +81,19 @@ def base_load_probe(model) -> dict:
     }
 
 
+def subset_csv(man: Path, part: str, domains: list[str]) -> str:
+    """Write <part>_<domains>.csv (same 'abs_path|text' format) keeping only the given domains."""
+    from lingala_tts.manifest import read_manifest
+
+    name = f"{part}_{'_'.join(domains)}.csv"
+    rows = [r for r in read_manifest(man / f"{part}.jsonl") if r["domain"] in domains]
+    with open(man / name, "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(f"{Path(r['audio']).resolve()}|{r['text_norm']}\n")
+    print(f"[5b] {part}: {len(rows)} utts from domains {domains} -> {name}")
+    return name
+
+
 def build_config(base_cfg: Path, cfg: dict, out: Path, smoke: bool):
     from TTS.config.shared_configs import BaseDatasetConfig
     from TTS.tts.configs.vits_config import VitsConfig
@@ -90,13 +103,17 @@ def build_config(base_cfg: Path, cfg: dict, out: Path, smoke: bool):
     c.load_json(str(base_cfg))
     # Coqui requires audio paths under the dataset root -> root = data/, csvs in data/manifests/
     root = Path(cfg["paths"]["data"]).resolve()
-    rel = Path(cfg["paths"]["manifests"]).resolve().relative_to(root)
+    man = Path(cfg["paths"]["manifests"]).resolve()
+    rel = man.relative_to(root)
+    train_csv, val_csv = "train.csv", "val.csv"
+    if tv.get("domains"):  # e.g. [bible]: train on a subset of the prepared mix
+        train_csv, val_csv = (subset_csv(man, part, tv["domains"]) for part in ("train", "val"))
     c.datasets = [
         BaseDatasetConfig(
             formatter="ljspeech",
             path=str(root),
-            meta_file_train=str(rel / "train.csv"),
-            meta_file_val=str(rel / "val.csv"),
+            meta_file_train=str(rel / train_csv),
+            meta_file_val=str(rel / val_csv),
             language="ln",
         )
     ]
