@@ -100,16 +100,18 @@ mix:
 train_vits:
   base_model: tts_models/lin/openbible/vits
   base_url: https://github.com/coqui-ai/TTS/releases/download/v0.6.2_models/tts_models--lin--openbible--vits.zip
-  stage: vits_5b5            # run 5: speaker-conditioned on the full mix (run 4 Bible-only kept the voice -> speaker mixing was the bug)
-  speaker_conditioning: true # speaker embedding; new layers zero-init so step 0 == base; synthesize with id 0 (Bible voice)
+  # Shipped 5b = run 4 (Bible-only). Run 5 (speaker-conditioned full mix) kept more of the voice than runs 1-3
+  # but intelligibility still fell with every step (CER 0.06 @500 -> 0.27 @11k), so the conversational mix is off.
+  stage: vits_5b4
+  speaker_conditioning: false
   bible_speaker: bibletts_lin
-  domains: []                # empty = full mix from prepare_train
+  domains: [bible]
   batch_size: 24
   eval_batch_size: 8
   lr_gen: 5.0e-5
   lr_disc: 5.0e-5
   epochs: 1000               # bounded by max_gpu_hours instead
-  max_gpu_hours: 4
+  max_gpu_hours: 1.0        # run 4 is finished (1.2 h); eval only pulls its final checkpoint
   session_max_hours: 11.5    # Kaggle session limit is 12 h
   save_step: 500
   mixed_precision: true      # run 3 showed fp32 collapses the same way, so AMP is not the cause; fp16 is ~2x faster
@@ -127,7 +129,7 @@ train_llm:
   batch_size: 4
   grad_accum: 8
   lr: 1.0e-4
-  max_gpu_hours: 8
+  max_gpu_hours: 3.5        # what's left of the Kaggle week after 5b + eval
   session_max_hours: 11.5
   speaker_name: lala_lin
 

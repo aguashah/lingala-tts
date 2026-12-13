@@ -88,6 +88,15 @@ Done
   zero-initialised -> step 0 reproduces the base exactly (verified locally: max |diff| 0.0 for speaker ids 0 and 5). Inference/ONNX
   use speaker id 0 = Bible voice (`sid` input). 4 GPU h, then sweep.
 
+- 2026-12-13 13:25: run 5 (speaker-conditioned full mix, 4.0 GPU h): voice held better than runs 1-3 but intelligibility fell steadily:
+  base 0.023 / 0.766; step 500 0.062 / 0.632; 1.5k 0.127 / 0.495; 4.5k 0.221 / 0.516; 11.2k 0.268 / 0.555.
+- **Decision: ship 5b = run 4 (Bible-only fine-tune, final step 3383: CER 0.0205, speaker sim 0.777).** It matches the base
+  (no measurable gain - it is mostly a re-fit to cleaned/loudness-normalised BibleTTS), but it is the only 5b recipe that did not
+  degrade. The 20-30% conversational share from the brief could not be met without hurting intelligibility on this data (5 runs).
+- 5c (Qwen3-TTS LoRA) uses per-speaker reference clips (each utterance conditioned on its own speaker) and ships the Bible
+  speaker's embedding, so conversational audio can teach content without averaging the voice. Budget 3.5 GPU h.
+- Commit v13: eval (run 4 vs base) ; 5c.
+
 Not done yet
-- 5b run 5 (commit v12) -> sweep -> eval (best checkpoint) -> 5c with the remaining ~5 h; MOS sheet needs native raters
+- eval + 5c (commit v13); then docs/model card/final report; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

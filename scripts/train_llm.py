@@ -37,15 +37,21 @@ def prepare(cfg: dict, work: Path) -> tuple[Path, Path]:
     rows = list(read_manifest(man / "train.jsonl"))
     wav_dir = work / "wav24k"
     wav_dir.mkdir(parents=True, exist_ok=True)
-    # one fixed reference clip from the main voice keeps the speaker identity anchored
-    bible = (
-        sorted(
-            (r for r in rows if r["domain"] == "bible" and 5 <= r["duration"] <= 10),
-            key=lambda r: -r["duration"],
-        )
-        or rows
-    )
-    ref_src = bible[0]
+
+    # Per-speaker reference clips: each utterance is conditioned on a clip of *its own* speaker, so the
+    # other speakers' audio teaches content/prosody without being averaged into the target voice (the
+    # VITS runs showed that mixing speakers under one identity destroys the voice). The saved custom
+    # voice uses the Bible speaker's embedding (see bible_ref.json / train()).
+    def pick_ref(rs):
+        good = sorted((r for r in rs if 3 <= r["duration"] <= 10), key=lambda r: -r["duration"])
+        return (good or sorted(rs, key=lambda r: -r["duration"]))[0]
+
+    by_spk: dict[str, list] = {}
+    for r in rows:
+        by_spk.setdefault(r["speaker"], []).append(r)
+    refs = {spk: pick_ref(rs) for spk, rs in by_spk.items()}
+    bible_rows = [r for r in rows if r["domain"] == "bible"] or rows
+    ref_src = refs[bible_rows[0]["speaker"]]
     out_rows = []
     for r in rows:
         dst = wav_dir / f"{r['id']}.wav"
@@ -56,7 +62,7 @@ def prepare(cfg: dict, work: Path) -> tuple[Path, Path]:
             {
                 "audio": str(dst),
                 "text": r["text_norm"],
-                "ref_audio": str(wav_dir / f"{ref_src['id']}.wav"),
+                "ref_audio": str(wav_dir / f"{refs[r['speaker']]['id']}.wav"),
                 "language": "Auto",
                 "id": r["id"],
             }
@@ -65,7 +71,10 @@ def prepare(cfg: dict, work: Path) -> tuple[Path, Path]:
     raw_jsonl.write_text(
         "\n".join(json.dumps(x, ensure_ascii=False) for x in out_rows) + "\n", encoding="utf-8"
     )
-    print(f"[5c] prepared {len(out_rows)} clips at 24 kHz, ref={ref_src['id']}")
+    (work / "bible_ref.json").write_text(json.dumps({"ref_audio": str(wav_dir / f"{ref_src['id']}.wav")}))
+    print(
+        f"[5c] prepared {len(out_rows)} clips at 24 kHz, {len(refs)} speaker refs, voice ref={ref_src['id']}"
+    )
     return raw_jsonl, work / "train_with_codes.jsonl"
 
 
@@ -241,6 +250,14 @@ def train(cfg: dict, codes_jsonl: Path, run_dir: Path, use_hub: bool, budget_h: 
                 shutil.rmtree(old, ignore_errors=True)
         last_save = time.time()
         print(f"[5c] saved {d.name}", flush=True)
+
+    if spk_emb is None:  # the voice we ship = the Bible speaker's embedding
+        ref = json.loads((codes_jsonl.parent / "bible_ref.json").read_text())["ref_audio"]
+        wav, sr = ds._load_audio_to_np(ref)
+        mel = ds.extract_mels(audio=wav, sr=sr).to(dev)
+        with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
+            spk_emb = m.speaker_encoder(mel.to(torch.float16))[0].float().cpu()
+        print(f"[5c] voice embedding from {Path(ref).name}")
 
     done = False
     while not done:
