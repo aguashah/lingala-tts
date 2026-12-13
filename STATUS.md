@@ -68,6 +68,13 @@ Done
   base synthesises speech after loading and that the Trainer didn't change the weights. Verified locally (probe rms 0.121).
 - Run 2 = stage `vits_5b2`, budget 7 GPU h (run 1's 20 h are written off).
 
+- 2026-12-13 04:30: run 2 (stage vits_5b2, 7.0 GPU h, probes passed = base fully loaded) behaved like run 1:
+  base 0.020 / 0.769 / 3.28 s; step 1k 0.191 / 0.235 / 2.01 s; 13k (best) 0.171 / 0.280; 19.1k 0.253 / 0.223.
+  So the partial init was real but not the main problem. The remaining difference from how the base was trained:
+  mixed_precision fp16 (no grad scaler) vs fp32. Run 3 (stage vits_5b3): fp32, 2 GPU h diagnostic, checkpoints every 500 steps,
+  pushed every 15 min, then the sweep. Other suspects if fp32 also fails: loudness (-23 LUFS targets vs louder base data),
+  25% other speakers, optimizer re-init.
+
 Not done yet
-- 5b run 2 (commit v9, 7 h) -> sweep its checkpoints -> eval; then 5c (<= 8 h); MOS sheet needs native raters
+- 5b run 3 diagnostic (commit v10) -> sweep -> extend or change recipe; then eval, 5c; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

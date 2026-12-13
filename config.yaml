@@ -15,7 +15,7 @@ hub:
   # "me/" = the account that owns HF_TOKEN, so any account works without editing this file.
   checkpoint_repo: me/lingala-tts-checkpoints
   data_repo: me/lingala-tts-data
-  push_every_minutes: 30
+  push_every_minutes: 15
 
 sources:
   bibletts:
@@ -100,16 +100,16 @@ mix:
 train_vits:
   base_model: tts_models/lin/openbible/vits
   base_url: https://github.com/coqui-ai/TTS/releases/download/v0.6.2_models/tts_models--lin--openbible--vits.zip
-  stage: vits_5b2            # run 2: base loaded via Vits.load_checkpoint (run 1 "vits_5b" had a partial init)
+  stage: vits_5b3            # run 3: fp32 (runs 1+2 used fp16 AMP without grad scaler and lost the voice within 1k steps)
   batch_size: 24
   eval_batch_size: 8
   lr_gen: 5.0e-5
   lr_disc: 5.0e-5
   epochs: 1000               # bounded by max_gpu_hours instead
-  max_gpu_hours: 7          # run 1 spent 20 h with a broken init; fine-tuning from a correct init converges fast
+  max_gpu_hours: 2          # short diagnostic run first; extend only if the sweep shows the voice survives
   session_max_hours: 11.5    # Kaggle session limit is 12 h
-  save_step: 1000            # ~10-15 min on a T4; hub push every 30 min
-  mixed_precision: true
+  save_step: 500
+  mixed_precision: false     # base was trained fp32; fp16 AMP (no grad scaler) wrecked runs 1+2
   num_loader_workers: 2
 
 train_llm:
