@@ -103,7 +103,7 @@ How to read this: the smoke data is synthesized with the base openbible model (t
 ## Known limitations
 
 - **Tones are often unwritten in the source text.** BibleTTS/WAXAL transcripts mostly carry no tone marks, so the model infers tone from context. Lexical/grammatical tone errors are the most likely "foreign-sounding" artefact, which is why the MOS sheet counts them.
-- **Bible-domain bias.** ~75% of the training audio is one narrator reading scripture: formal register, even cadence, religious vocabulary. The 20–30% conversational mix is meant to soften this, but everyday prosody may still sound like reading.
+- **Bible-domain bias.** The shipped VITS (5b) is trained on one narrator reading scripture only: formal register, even cadence. Adding 20–30% conversational audio from other speakers made the voice and intelligibility worse in every recipe tried (see MODEL_CARD), so everyday prosody may still sound like reading.
 - **Normalizer word lists need native review.** Number words (e.g. *ntuku mibale na misato* = 23) and loanword respellings (*merci → mɛrsi*) follow common Kinshasa usage. Noun-class agreement on numerals isn't modelled.
 - **Eval sentences are machine-drafted.** All 500 are marked `needs native review` and should be corrected before the MOS test.
 - **Core ML:** VITS has data-dependent output length and random sampling. ONNX Runtime for iOS (`onnxruntime-objc`) is the supported path. Core ML conversion is only attempted when `coremltools` is installed (macOS).

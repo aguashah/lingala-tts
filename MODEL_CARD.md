@@ -30,7 +30,7 @@ A single-speaker Lingala text-to-speech voice for the **Lala** language-learning
 
 - **Architecture:** VITS (conditional VAE + adversarial training, stochastic duration predictor), 22.05 kHz, character input (no phonemizer). Lingala orthography is close to phonemic, and acute tone marks are input symbols.
 - **Init:** `tts_models/lin/openbible/vits` (Coqui, CC BY-SA 4.0)
-- **Training:** Coqui `coqui-tts` 0.28 trainer, LR 5e-5 (gen/disc), fp16, ≤ 20 GPU h on a Kaggle T4
+- **Training (shipped 5b = run 4):** Coqui `coqui-tts` 0.28 trainer, LR 5e-5 (gen/disc), fp16, batch 24, 3,383 steps (1.2 GPU h on one Kaggle T4), **Bible-only data** (cleaned BibleTTS, ~14.4 h). Base weights loaded with `Vits.load_checkpoint` (the Trainer's `restore_path` silently does a partial load of this 2022 checkpoint).
 - **Text frontend:** `lingala_tts.lingala_text.normalize`: NFC, lowercase, numbers → Lingala words, verse/reference stripping, French-loanword respelling, circumflex/caron → acute
 - **Formats:** `model.onnx` (fp32), `model.int8.onnx` (dynamic int8), `tokenizer.json`, `meta.json`
 
@@ -43,10 +43,26 @@ A single-speaker Lingala text-to-speech voice for the **Lala** language-learning
 
 | Source | License | Role |
 |---|---|---|
-| BibleTTS Lingala (OpenSLR 129) | CC BY-SA 4.0 | main voice (~75% of duration) |
-| WAXAL `lin_asr` (train) | CC BY-SA 4.0 | conversational share |
-| AfriVoice Lingala | CC BY 4.0 | conversational share |
-| FLEURS `ln_cd` (train) | CC BY 4.0 | conversational share |
+| BibleTTS Lingala (OpenSLR 129) | CC BY-SA 4.0 | **the only data in the shipped 5b** |
+| WAXAL `lin_asr` (train) | CC BY-SA 4.0 | conversational share (runs 1-3, 5; 5c) |
+| FLEURS `ln_cd` (train) | CC BY 4.0 | conversational share (runs 1-3, 5; 5c) |
+| AfriVoice Lingala | CC BY 4.0 | disabled (82 GB sharded layout; WAXAL already contains AfriVoice data) |
+
+**Why no conversational data in 5b.** The brief asked for a 20-30% conversational share. Five runs tested it
+(ASR round-trip CER / ECAPA speaker similarity on 50 held-out everyday sentences; base = 0.02 / 0.77):
+
+| Run | Data | Change | Step 500-1k | End |
+|---|---|---|---|---|
+| 1 | 75% Bible + 25% other speakers | partial init (Trainer bug) | 0.15 / 0.28 | 0.71 / 0.21 (ONNX, step 58k) |
+| 2 | same | full init | 0.19 / 0.23 | 0.25 / 0.22 |
+| 3 | same | fp32 instead of fp16 | 0.17 / 0.36 | 0.24 / 0.26 |
+| **4** | **Bible only** | - | **0.020 / 0.770** | **0.021 / 0.777** |
+| 5 | same mix, speaker-conditioned (zero-init) | Bible voice = speaker 0 | 0.062 / 0.632 | 0.268 / 0.555 |
+
+A single-speaker VITS fed 40+ other speakers averages them within ~500 steps; even with speaker conditioning,
+intelligibility of the target voice kept falling. So the shipped 5b is Bible-only: it holds the base's quality but
+does **not** add conversational prosody. Everyday-speech improvements are left to 5c and to future data
+(more speech from one or a few consistent speakers).
 
 Cleaning: 22.05 kHz mono, −23 LUFS, VAD trim, 1–15 s, SNR ≥ 15 dB, dedupe. ASR CER filter (> 0.30 dropped, 0.15–0.30 logged for review).
 
