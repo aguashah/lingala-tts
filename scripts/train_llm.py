@@ -17,9 +17,12 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import time
 from pathlib import Path
+
+import numpy as np
 
 from lingala_tts.config import base_parser, load_config
 from lingala_tts.manifest import read_manifest
@@ -52,6 +55,17 @@ def prepare(cfg: dict, work: Path) -> tuple[Path, Path]:
     refs = {spk: pick_ref(rs) for spk, rs in by_spk.items()}
     bible_rows = [r for r in rows if r["domain"] == "bible"] or rows
     ref_src = refs[bible_rows[0]["speaker"]]
+    # The vendored collate torch.cat()s ref mels along the batch dim, so every reference clip must have
+    # the same length: write each speaker's reference as exactly REF_SEC seconds (crop / zero-pad).
+    ref_n = int(REF_SEC * 24000)
+    ref_path = {}
+    for spk, r in refs.items():
+        dst = wav_dir / f"ref_{re.sub(r'[^A-Za-z0-9_-]', '_', spk)}.wav"
+        if not dst.exists():
+            y, _ = librosa.load(r["audio"], sr=24000, mono=True)
+            y = y[:ref_n] if len(y) >= ref_n else np.pad(y, (0, ref_n - len(y)))
+            sf.write(dst, y, 24000)
+        ref_path[spk] = str(dst)
     out_rows = []
     for r in rows:
         dst = wav_dir / f"{r['id']}.wav"
@@ -62,7 +76,7 @@ def prepare(cfg: dict, work: Path) -> tuple[Path, Path]:
             {
                 "audio": str(dst),
                 "text": r["text_norm"],
-                "ref_audio": str(wav_dir / f"{refs[r['speaker']]['id']}.wav"),
+                "ref_audio": ref_path[r["speaker"]],
                 "language": "Auto",
                 "id": r["id"],
             }
@@ -71,11 +85,14 @@ def prepare(cfg: dict, work: Path) -> tuple[Path, Path]:
     raw_jsonl.write_text(
         "\n".join(json.dumps(x, ensure_ascii=False) for x in out_rows) + "\n", encoding="utf-8"
     )
-    (work / "bible_ref.json").write_text(json.dumps({"ref_audio": str(wav_dir / f"{ref_src['id']}.wav")}))
+    (work / "bible_ref.json").write_text(json.dumps({"ref_audio": ref_path[ref_src["speaker"]]}))
     print(
         f"[5c] prepared {len(out_rows)} clips at 24 kHz, {len(refs)} speaker refs, voice ref={ref_src['id']}"
     )
     return raw_jsonl, work / "train_with_codes.jsonl"
+
+
+REF_SEC = 4.0  # fixed reference-clip length (see prepare)
 
 
 def encode_codes(cfg: dict, raw_jsonl: Path, out_jsonl: Path, device: str) -> None:

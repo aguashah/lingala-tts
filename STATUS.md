@@ -97,6 +97,13 @@ Done
   speaker's embedding, so conversational audio can teach content without averaging the voice. Budget 3.5 GPU h.
 - Commit v13: eval (run 4 vs base) ; 5c.
 
+- 2026-12-13 (commit v13, 36 min GPU): **eval of the shipped 5b (run 4) vs base**, 50 held-out everyday sentences, ONNX:
+  baseline_openbible CER 0.0235 ±0.012 / speaker sim 0.766 / 3.18 s; **vits_5b CER 0.024 ±0.012 / sim 0.772 / 2.70 s** -> on par.
+  MOS audio for 40 sentences x systems + mos_sheet.csv on HF (eval/mos).
+- 5c crashed at the first batch: the vendored collate concatenates reference mels, so per-speaker reference clips of different
+  lengths broke it. Fix: every speaker reference is written as exactly 4.0 s (crop/pad). The monitoring chain then stalled for 2 days
+  (a scheduled check was delivered 2 days late), so 5c was only resubmitted on 2026-12-15.
+
 Not done yet
-- eval + 5c (commit v13); then docs/model card/final report; MOS sheet needs native raters
+- 5c (commit v14, <= 3.5 GPU h); then docs/model card/final report; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)
