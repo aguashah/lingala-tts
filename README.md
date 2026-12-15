@@ -90,13 +90,19 @@ All knobs live in **`config.yaml`**. Every script takes `--config` and `--set ke
 
 How to read this: the smoke data is synthesized with the base openbible model (the workspace couldn't reach huggingface.co / openslr.org). It shows every stage runs and that the cleaner catches the junk injected on purpose. **ASR CER is n/a** because the ASR model is hosted on the HF Hub, and speaker similarity uses an MFCC proxy instead of ECAPA. The 30-step CPU "fine-tune" exists only to prove that training → checkpoint → ONNX → CLI works.
 
-### Full run (fill in after Kaggle)
+### Full run (Kaggle T4, 2026-12-13)
 
-| System | ASR CER (50 held-out) ↓ | Speaker sim ↑ | MOS (native, blind) ↑ | Sounds foreign ↓ | Tone errors / clip ↓ |
-|---|---|---|---|---|---|
-| Coqui openbible baseline | | | | | |
-| VITS fine-tune (5b) | | | | | |
-| Qwen3-TTS LoRA (5c) | | | | | |
+50 held-out everyday sentences (no Bible text), ONNX export, ASR round-trip CER with `keystats/w2v-bert-2.0-lingala`,
+ECAPA similarity to BibleTTS reference clips. ± = 95% CI.
+
+| System | ASR CER ↓ | Speaker sim ↑ | Mean length | MOS (native, blind) ↑ | Sounds foreign ↓ | Tone errors / clip ↓ |
+|---|---|---|---|---|---|---|
+| Coqui openbible baseline | 0.024 ± 0.012 | 0.766 ± 0.020 | 3.18 s | pending raters | pending | pending |
+| VITS fine-tune (5b, Bible-only run 4) | 0.024 ± 0.012 | 0.772 ± 0.021 | 2.70 s | pending raters | pending | pending |
+| Qwen3-TTS LoRA (5c) | running | | | | | |
+
+5b is statistically indistinguishable from the base on these metrics (and ~15% faster speech). Why it is Bible-only,
+and the 5 training runs behind that decision, are in [MODEL_CARD.md](MODEL_CARD.md).
 
 **The native blind test decides which model ships.**
 

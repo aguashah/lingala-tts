@@ -73,8 +73,8 @@ Cleaning: 22.05 kHz mono, −23 LUFS, VAD trim, 1–15 s, SNR ≥ 15 dB, dedupe.
 
 | System | ASR CER ↓ | Speaker sim ↑ | MOS ↑ | Sounds foreign ↓ |
 |---|---|---|---|---|
-| openbible baseline | pending (GPU run) | pending | pending | pending |
-| this model (5b) | pending | pending | pending | pending |
+| openbible baseline | 0.024 ± 0.012 | 0.766 ± 0.020 | pending raters | pending |
+| this model (5b) | 0.024 ± 0.012 | 0.772 ± 0.021 | pending raters | pending |
 | Qwen3-TTS LoRA (5c) | pending | pending | pending | pending |
 
 ## Limitations
