@@ -90,3 +90,14 @@ def test_lora_targets_and_one_step():
     loss.backward()
     grads = [p.grad for n, p in model.named_parameters() if p.requires_grad and "lora_B" in n]
     assert grads and all(g is not None for g in grads)
+
+
+def test_trainable_params_are_fp32_for_grad_scaler():
+    """The real base is loaded in fp16/4-bit; GradScaler refuses fp16 grads, so add_lora must upcast."""
+    from train_llm import add_lora
+
+    tl = dict(lora_r=4, lora_alpha=8, lora_dropout=0.0, train_text_embeddings=True)
+    model = add_lora(tiny_model().half(), tl)
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    assert trainable and all(p.dtype == torch.float32 for p in trainable)
+    assert any(p.dtype == torch.float16 for p in model.parameters() if not p.requires_grad)

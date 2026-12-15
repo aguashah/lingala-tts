@@ -154,6 +154,7 @@ def load_model(tl: dict):
 
 
 def add_lora(model, tl: dict):
+    import torch
     from peft import LoraConfig, get_peft_model
 
     modules_to_save = ["text_embedding"] if tl["train_text_embeddings"] else None
@@ -166,6 +167,12 @@ def add_lora(model, tl: dict):
         bias="none",
     )
     pm = get_peft_model(model, lc)
+    # Trainable weights must be fp32 for torch.amp.GradScaler ("Attempting to unscale FP16 gradients"):
+    # the base was loaded in fp16 / 4-bit, so the LoRA adapters and the saved text_embedding copy came out fp16.
+    # Matmuls still run in fp16 under autocast; only the master weights/optimizer state are fp32.
+    for p in pm.parameters():
+        if p.requires_grad and p.dtype != torch.float32:
+            p.data = p.data.float()
     pm.print_trainable_parameters()
     return pm
 

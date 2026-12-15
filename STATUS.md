@@ -110,6 +110,9 @@ Done
   the crash without the fix (verified with qwen-tts 0.1.1 / transformers 4.57.3). llm stage now uploads its eval + merged model
   to the Hub under separate paths.
 
+- 2026-12-15 20:30: commit v15 got through forward+backward, then GradScaler refused fp16 gradients (trainable LoRA/embedding
+  weights inherited fp16 from the base). Fix: add_lora upcasts trainable params to fp32 (autocast keeps matmuls fp16); new test.
+
 Not done yet
-- 5c (commit v15, <= 3.5 GPU h); then docs/model card/final report; MOS sheet needs native raters
+- 5c (commit v16, <= 3.5 GPU h); then docs/model card/final report; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)
