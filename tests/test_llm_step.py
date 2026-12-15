@@ -23,7 +23,7 @@ def tiny_model():
             num_hidden_layers=2,
             num_attention_heads=4,
             num_key_value_heads=2,
-            text_hidden_size=h,
+            text_hidden_size=2 * h,  # 0.6B: text 2048 vs hidden 1024 -> needs text_projection
             text_vocab_size=512,
             num_code_groups=16,
             codec_eos_token_id=250,

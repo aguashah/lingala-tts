@@ -172,14 +172,17 @@ def add_lora(model, tl: dict):
 
 # ----------------------------------------------------------------------------- loss
 def compute_loss(m, b: dict, dtype):
-    """One SFT step's loss, identical to QwenLM finetuning/sft_12hz.py.
+    """One SFT step's loss, as in QwenLM finetuning/sft_12hz.py (plus text_projection, see below).
 
     m: the Qwen3TTSForConditionalGeneration module (PEFT-wrapped modules are fine).
     Returns (loss, speaker_embedding).
     """
     se = m.speaker_encoder(b["ref_mels"].to(dtype)).detach()
     ids_t, ids_c = b["input_ids"][:, :, 0], b["input_ids"][:, :, 1]
-    emb = m.talker.model.text_embedding(ids_t) * b["text_embedding_mask"]
+    # text_projection maps text_hidden_size -> hidden_size (2048 -> 1024 on the 0.6B model), as at inference
+    # (modeling_qwen3_tts: talker.text_projection(talker.get_text_embeddings()(ids))). Upstream sft_12hz.py
+    # skips it, which only works when both sizes are equal (1.7B).
+    emb = m.talker.text_projection(m.talker.model.text_embedding(ids_t)) * b["text_embedding_mask"]
     cemb = m.talker.model.codec_embedding(ids_c) * b["codec_embedding_mask"]
     cemb[:, 6, :] = se
     x = emb + cemb

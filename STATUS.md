@@ -104,6 +104,12 @@ Done
   lengths broke it. Fix: every speaker reference is written as exactly 4.0 s (crop/pad). The monitoring chain then stalled for 2 days
   (a scheduled check was delivered 2 days late), so 5c was only resubmitted on 2026-12-15.
 
+- 2026-12-15 19:50: 5c commit v14 (~10 min GPU) crashed at step 1: `text_embedding + codec_embedding` 2048 vs 1024.
+  The 0.6B model has text_hidden_size 2048 and needs `talker.text_projection` (as its own inference code does); the upstream
+  sft_12hz.py omits it (fine only for 1.7B). Fixed; the CPU wiring test now uses text_hidden_size != hidden_size and reproduces
+  the crash without the fix (verified with qwen-tts 0.1.1 / transformers 4.57.3). llm stage now uploads its eval + merged model
+  to the Hub under separate paths.
+
 Not done yet
-- 5c (commit v14, <= 3.5 GPU h); then docs/model card/final report; MOS sheet needs native raters
+- 5c (commit v15, <= 3.5 GPU h); then docs/model card/final report; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)
