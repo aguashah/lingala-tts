@@ -57,12 +57,17 @@ class OnnxVits:
         self.sample_rate = int(meta["sample_rate"])
         self.input_names = [i.name for i in self.sess.get_inputs()]
 
-    def synthesize(
-        self, text: str, noise_scale: float = 0.6, length_scale: float = 1.0, noise_scale_w: float = 0.3
-    ) -> np.ndarray:
+    # Short inputs (a single word, or two) come out rushed and garbled: the model only ever
+    # saw full Bible sentences. So we say them inside a carrier sentence and cut the carrier
+    # off, using the per-token durations the export exposes as a second output.
+    CARRIER = "Liloba oyo ezali "  # "this word is ..."
+    SHORT_MAX_WORDS = 2
+    HOP = 256
+
+    def _run(self, text: str, noise_scale: float, length_scale: float, noise_scale_w: float):
         ids = self.tokenizer.encode(normalize(text))
         if not ids:
-            return np.zeros(0, dtype=np.float32)
+            return np.zeros(0, dtype=np.float32), None
         feeds = {
             "input": np.array([ids], dtype=np.int64),
             "input_lengths": np.array([len(ids)], dtype=np.int64),
@@ -70,5 +75,55 @@ class OnnxVits:
             "sid": np.array([0], dtype=np.int64),  # speaker-conditioned exports: id 0 = Bible voice
         }
         feeds = {k: v for k, v in feeds.items() if k in self.input_names}
-        wav = self.sess.run(None, feeds)[0]
-        return np.asarray(wav, dtype=np.float32).reshape(-1)
+        outs = self.sess.run(None, feeds)
+        wav = np.asarray(outs[0], dtype=np.float32).reshape(-1)
+        dur = np.asarray(outs[1], dtype=np.float32).reshape(-1) if len(outs) > 1 else None
+        return wav, dur
+
+    def synthesize(
+        self,
+        text: str,
+        noise_scale: float = 0.6,
+        length_scale: float = 1.0,
+        noise_scale_w: float = 0.3,
+        word_mode: bool | None = None,
+    ) -> np.ndarray:
+        """Synthesize text. word_mode=None decides automatically (on for 1-2 word inputs)."""
+        norm = normalize(text).strip()
+        if word_mode is None:
+            word_mode = 0 < len(norm.split()) <= self.SHORT_MAX_WORDS
+        if word_mode and "durations" in [o.name for o in self.sess.get_outputs()]:
+            return self._synthesize_short(norm, noise_scale, length_scale, noise_scale_w)
+        return self._run(text, noise_scale, length_scale, noise_scale_w)[0]
+
+    def _synthesize_short(self, norm: str, ns: float, ls: float, nsw: float) -> np.ndarray:
+        word = norm.rstrip(".!?,;: ")
+        prefix = normalize(self.CARRIER).strip() + " "
+        n_prefix = (
+            len(self.tokenizer.encode(prefix))
+            if not self.tokenizer.add_blank
+            else ((len(self.tokenizer.encode(prefix)) - 1) // 2)
+        )
+        wav, dur = self._run(prefix + word + ".", ns, ls, nsw)
+        # with blanks interspersed, char i sits at token 2i+1; the blank before the word is 2n
+        cut_tok = 2 * n_prefix if self.tokenizer.add_blank else n_prefix
+        start = int(dur[:cut_tok].sum() * self.HOP)
+        y = wav[start:]
+        return _trim_and_fade(y, self.sample_rate)
+
+
+def _trim_and_fade(y: np.ndarray, sr: int, thr: float = 0.02, pad_s: float = 0.08) -> np.ndarray:
+    if y.size == 0:
+        return y
+    env = np.abs(y)
+    loud = np.where(env > thr * env.max())[0]
+    if loud.size:
+        end = min(len(y), loud[-1] + int(pad_s * sr))
+        y = y[:end]
+    y = y.copy()
+    fi = min(len(y), int(0.01 * sr))  # 10 ms fade-in so the cut doesn't click
+    y[:fi] *= np.linspace(0, 1, fi, dtype=np.float32)
+    fo = min(len(y), int(0.03 * sr))
+    y[-fo:] *= np.linspace(1, 0, fo, dtype=np.float32)
+    pad = np.zeros(int(0.05 * sr), dtype=np.float32)
+    return np.concatenate([pad, y, pad])

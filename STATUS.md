@@ -138,3 +138,9 @@ Not done yet
 - Fix shipped: default scales noise 0.6 / noise_w 0.3 (was 0.667 / 0.8) in synth.py and CLI (`--noise-w`). Listener confirmed the emphasis is better.
 - iOS app should pass scales [0.6, length_scale, 0.3] to the ONNX `scales` input.
 - Emotion: needs 5c (reference-audio-driven) or multi-mood data from one speaker.
+
+## 2026-12-16 — word mode (single words came out wrong)
+- Listener report: single words often come out very wrong. Cause: the model only saw full Bible sentences; bare words are rushed (e.g. "zando" 0.5 s, "te" 0.4 s) and cut short.
+- Fix: inputs of 1–2 words are said inside a carrier sentence ("Liloba oyo ezali …") and the word is cut out at the exact token boundary, using per-token durations that the ONNX export now exposes as a 2nd output `durations` (frames × 256 = samples; Identity node, waveform unchanged). On by default in `OnnxVits.synthesize` and the CLI (`--no-word-mode` to disable). `scripts/export.py` adds the output on every export.
+- iOS app: do the same — prefix the carrier, read `durations`, cut at sum(durations[:2·len(prefix chars)])·256.
+- TODO: patched exports are local only; re-upload exports/vits_5b to HF on Saturday's run. Native A/B of old vs new pending.

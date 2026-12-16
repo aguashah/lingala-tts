@@ -123,6 +123,7 @@ def main() -> None:
 
     t = time.time()
     model.export_onnx(output_path=str(out / "model.onnx"), verbose=False)
+    add_durations_output(out / "model.onnx")
     export_s = time.time() - t
     meta = {
         "sample_rate": c.audio.sample_rate,
@@ -186,6 +187,23 @@ def main() -> None:
     }
     (out / "export_report.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
+
+
+def add_durations_output(onnx_path) -> None:
+    """Expose VITS per-token durations (frames; x256 = samples) as a 2nd output, 'durations'.
+
+    Needed for word mode: short inputs are said inside a carrier sentence and the carrier is
+    cut off at the exact token boundary. Adds an Identity node, so the waveform is unchanged.
+    """
+    import onnx
+
+    m = onnx.load(str(onnx_path))
+    if "durations" in [o.name for o in m.graph.output]:
+        return
+    idx, ceil = next((i, n) for i, n in enumerate(m.graph.node) if n.op_type == "Ceil")
+    m.graph.node.insert(idx + 1, onnx.helper.make_node("Identity", [ceil.output[0]], ["durations"]))
+    m.graph.output.append(onnx.helper.make_tensor_value_info("durations", onnx.TensorProto.FLOAT, None))
+    onnx.save(m, str(onnx_path))
 
 
 if __name__ == "__main__":
