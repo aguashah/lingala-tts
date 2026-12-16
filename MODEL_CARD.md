@@ -83,6 +83,7 @@ Cleaning: 22.05 kHz mono, −23 LUFS, VAD trim, 1–15 s, SNR ≥ 15 dB, dedupe.
 - **Bible-domain bias:** ~75% of the audio is Bible reading (formal register, slow and even cadence, religious vocabulary). Everyday and slang registers are under-represented.
 - **Number words and loanword respellings** in the normalizer follow common Kinshasa usage and still need native review. Noun-class agreement on numerals isn't modelled.
 - **Single voice** (adult male narrator). There is no speaker, emotion or speed control beyond the `length_scale` / noise scales.
+- **Default sampling scales: noise 0.6, noise_w 0.3** (Coqui's defaults are 0.667 / 0.8). In a listening check on 2026-12-16 a native listener found the original defaults stressed single words far too often (a Bible-narration habit); lowering duration randomness fixed that while keeping the tones clear. Tones can still sound somewhat exaggerated, which is acceptable for teaching. The voice has one fixed mood: emotion does not change between sentences.
 
 ## License and attribution
 

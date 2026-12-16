@@ -58,7 +58,7 @@ class OnnxVits:
         self.input_names = [i.name for i in self.sess.get_inputs()]
 
     def synthesize(
-        self, text: str, noise_scale: float = 0.667, length_scale: float = 1.0, noise_scale_w: float = 0.8
+        self, text: str, noise_scale: float = 0.6, length_scale: float = 1.0, noise_scale_w: float = 0.3
     ) -> np.ndarray:
         ids = self.tokenizer.encode(normalize(text))
         if not ids:

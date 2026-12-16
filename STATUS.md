@@ -131,3 +131,10 @@ Done
 Not done yet
 - 5c full run + eval (Sat 19 Dec); MOS sheet needs native raters; then docs/model card/final report; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)
+
+
+## 2026-12-16 — first native listening check (5b)
+- 2-min casual monologue in 7 emotional sections. Verdict: easy to understand, text natural, tones sometimes off/exaggerated (OK for learners), single-word emphasis far too frequent, one fixed emotion throughout.
+- Fix shipped: default scales noise 0.6 / noise_w 0.3 (was 0.667 / 0.8) in synth.py and CLI (`--noise-w`). Listener confirmed the emphasis is better.
+- iOS app should pass scales [0.6, length_scale, 0.3] to the ONNX `scales` input.
+- Emotion: needs 5c (reference-audio-driven) or multi-mood data from one speaker.

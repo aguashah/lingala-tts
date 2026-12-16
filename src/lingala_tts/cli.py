@@ -17,7 +17,8 @@ def main(argv: list[str] | None = None) -> int:
         "-m", "--model-dir", default=DEFAULT_MODEL_DIR, help="dir with model.onnx + tokenizer.json"
     )
     p.add_argument("--speed", type=float, default=1.0, help=">1 is faster")
-    p.add_argument("--noise", type=float, default=0.667)
+    p.add_argument("--noise", type=float, default=0.6)
+    p.add_argument("--noise-w", type=float, default=0.3, help="duration randomness; higher = more random word emphasis")
     p.add_argument("--print-normalized", action="store_true")
     a = p.parse_args(argv)
 
@@ -35,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     from .synth import OnnxVits
 
     tts = OnnxVits(a.model_dir)
-    wav = tts.synthesize(text, noise_scale=a.noise, length_scale=1.0 / a.speed)
+    wav = tts.synthesize(text, noise_scale=a.noise, length_scale=1.0 / a.speed, noise_scale_w=a.noise_w)
     sf.write(a.output, wav, tts.sample_rate)
     print(f"wrote {a.output} ({len(wav) / tts.sample_rate:.2f} s)")
     return 0
