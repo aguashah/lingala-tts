@@ -113,6 +113,12 @@ Done
 - 2026-12-15 20:30: commit v15 got through forward+backward, then GradScaler refused fp16 gradients (trainable LoRA/embedding
   weights inherited fp16 from the base). Fix: add_lora upcasts trainable params to fp32 (autocast keeps matmuls fp16); new test.
 
+- 2026-12-16 01:45: 5c run 1 (commit v16, 3.7 GPU h) was **NaN from step 1**: fp16 autocast on a T4 overflows in this bf16 model.
+  My 21:24 check only looked at checkpoint uploads, not the loss lines, so the whole budget was spent on NaNs (my mistake).
+  The final merge also crashed (peft dispatch vs Kaggle's old torchao). Fixes: fp32 compute by default, abort after 20 non-finite
+  losses, finite check on the voice embedding, uninstall torchao before 5c, new Hub stage name `llm_5c2` (never resume the NaN run).
+- Kaggle GPU this week: 28.8 / 30 h used (resets Saturday 19 Dec). Commit v18: 0.5 h fp32 check that the loss is finite.
+
 Not done yet
-- 5c (commit v16, <= 3.5 GPU h); then docs/model card/final report; MOS sheet needs native raters
+- 5c fp32 check (commit v18, 0.5 h) -> full 5c run after the Saturday quota reset; MOS sheet needs native raters; then docs/model card/final report; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

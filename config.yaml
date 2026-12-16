@@ -129,7 +129,10 @@ train_llm:
   batch_size: 4
   grad_accum: 8
   lr: 1.0e-4
-  max_gpu_hours: 3.5        # what's left of the Kaggle week after 5b + eval
+  max_gpu_hours: 0.5          # fp32 check run now (1.2 h left this Kaggle week); raised to 4 after the Saturday reset
+  stage: llm_5c2             # run 1 (llm_5c) was all-NaN; never resume from it
+  precision: fp32            # fp16 autocast gave NaN from step 1 on a T4 (bf16 model)
+  max_nonfinite: 20          # abort after 20 NaN/inf losses in a row
   session_max_hours: 11.5
   speaker_name: lala_lin
 

@@ -126,6 +126,8 @@ def main() -> None:
     elif stage == "sweep":
         sh("python scripts/ckpt_sweep.py --n 8")
     elif stage == "llm":
+        # peft's LoRA dispatch imports torchao when present; Kaggle ships 0.10, peft needs >0.16 -> merge crashed
+        sh("pip -q uninstall -y torchao || true")
         sh("python scripts/train_llm.py")
         sh("python scripts/evaluate.py --systems llm_5c")
         sh(  # separate path: don't overwrite the baseline/5b metrics.json already on the Hub

@@ -15,6 +15,7 @@ with these changes for a free 16 GB T4:
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -27,7 +28,7 @@ import numpy as np
 from lingala_tts.config import base_parser, load_config
 from lingala_tts.manifest import read_manifest
 
-STAGE = "llm_5c"
+STAGE = "llm_5c"  # local run dir name; the Hub/ledger name comes from train_llm.stage (default STAGE)
 SPK_ID = 3000  # free codec-embedding slot used by the official custom-voice recipe
 
 
@@ -117,8 +118,9 @@ def load_model(tl: dict):
     import torch
     from qwen_tts.inference.qwen3_tts_model import Qwen3TTSModel
 
-    kw = dict(torch_dtype=torch.float16, attn_implementation="sdpa")
-    tts, how = None, "fp16"
+    dt = torch.float32 if tl.get("precision", "fp32") == "fp32" else torch.float16
+    kw = dict(torch_dtype=dt, attn_implementation="sdpa")
+    tts, how = None, str(dt).split(".")[-1]
     if tl["load_in_4bit"]:
         if tl["use_unsloth"]:
             try:
@@ -136,7 +138,7 @@ def load_model(tl: dict):
             q = BitsAndBytesConfig(
                 load_in_4bit=True,
                 bnb_4bit_quant_type="nf4",
-                bnb_4bit_compute_dtype=torch.float16,
+                bnb_4bit_compute_dtype=dt,
                 llm_int8_skip_modules=["speaker_encoder", "code_predictor", "codec_head"],
             )
             tts = Qwen3TTSModel.from_pretrained(
@@ -148,7 +150,7 @@ def load_model(tl: dict):
             tts = None
     if tts is None:
         tts = Qwen3TTSModel.from_pretrained(tl["base_model"], device_map="cuda:0", **kw)
-        how = "fp16"
+        how = str(dt).split(".")[-1]
     print(f"[5c] base loaded as {how}")
     return tts
 
@@ -249,7 +251,9 @@ def train(cfg: dict, codes_jsonl: Path, run_dir: Path, use_hub: bool, budget_h: 
     if use_hub:
         from hub_sync import HubPusher
 
-        pusher = HubPusher(hub["checkpoint_repo"], run_dir, STAGE, hub["push_every_minutes"]).start()
+        pusher = HubPusher(
+            hub["checkpoint_repo"], run_dir, tl.get("stage", STAGE), hub["push_every_minutes"]
+        ).start()
     t0 = last_save = time.time()
     limit_s = min(tl["session_max_hours"], budget_h) * 3600
     save_every_s = hub["push_every_minutes"] * 60 * 0.9  # save just before each push
@@ -278,23 +282,43 @@ def train(cfg: dict, codes_jsonl: Path, run_dir: Path, use_hub: bool, budget_h: 
         last_save = time.time()
         print(f"[5c] saved {d.name}", flush=True)
 
+    # Run 1 (fp16 autocast on a T4) was NaN from the very first step and burned its whole 3.5 h budget:
+    # Qwen3-TTS is a bf16 model and overflows in fp16; T4 has no bf16. Default is now fp32 compute.
+    fp16 = tl.get("precision", "fp32") == "fp16"
+    adt = torch.float16 if fp16 else torch.float32
+    amp = (lambda: torch.autocast("cuda", dtype=torch.float16)) if fp16 else contextlib.nullcontext
+    if not fp16:
+        scaler = torch.amp.GradScaler("cuda", enabled=False)
+
     if spk_emb is None:  # the voice we ship = the Bible speaker's embedding
         ref = json.loads((codes_jsonl.parent / "bible_ref.json").read_text())["ref_audio"]
         wav, sr = ds._load_audio_to_np(ref)
         mel = ds.extract_mels(audio=wav, sr=sr).to(dev)
-        with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
-            spk_emb = m.speaker_encoder(mel.to(torch.float16))[0].float().cpu()
-        print(f"[5c] voice embedding from {Path(ref).name}")
+        with torch.no_grad(), amp():
+            spk_emb = m.speaker_encoder(mel.to(adt))[0].float().cpu()
+        if not torch.isfinite(spk_emb).all():
+            raise SystemExit("[5c] voice embedding is not finite - refusing to train")
+        print(f"[5c] voice embedding from {Path(ref).name} ({adt})")
 
+    bad = 0
     done = False
     while not done:
         for i, b in enumerate(dl):
-            with torch.autocast("cuda", dtype=torch.float16):
+            with amp():
                 b = {k: v.to(dev) for k, v in b.items()}
-                loss, se = compute_loss(m, b, torch.float16)
+                loss, se = compute_loss(m, b, adt)
                 if spk_emb is None:
                     spk_emb = se[0].float().cpu()
                 loss = loss / accum
+            if not torch.isfinite(loss):  # never burn the budget on NaNs again
+                bad += 1
+                opt.zero_grad(set_to_none=True)
+                if bad >= tl.get("max_nonfinite", 20):
+                    raise SystemExit(
+                        f"[5c] {bad} non-finite losses (step {step}) - stopping to save GPU time"
+                    )
+                continue
+            bad = 0
             scaler.scale(loss).backward()
             if (i + 1) % accum == 0:
                 scaler.unscale_(opt)
@@ -319,7 +343,10 @@ def train(cfg: dict, codes_jsonl: Path, run_dir: Path, use_hub: bool, budget_h: 
         from hub_sync import ledger_add
 
         ledger_add(
-            hub["checkpoint_repo"], STAGE, (time.time() - t0) / 3600, gpu=os.environ.get("GPU_NAME", "")
+            hub["checkpoint_repo"],
+            tl.get("stage", STAGE),
+            (time.time() - t0) / 3600,
+            gpu=os.environ.get("GPU_NAME", ""),
         )
 
 
@@ -384,13 +411,13 @@ def main() -> None:
         from hub_sync import ensure_repo, pull_run, stage_hours
 
         ensure_repo(hub["checkpoint_repo"])
-        used = stage_hours(hub["checkpoint_repo"], STAGE)
+        used = stage_hours(hub["checkpoint_repo"], tl.get("stage", STAGE))
         print(f"[5c] GPU budget: {used:.2f}/{budget} h used")
         if used >= budget:
             print("[5c] budget exhausted")
             return
         budget -= used
-        got = pull_run(hub["checkpoint_repo"], STAGE, runs / "_hub")
+        got = pull_run(hub["checkpoint_repo"], tl.get("stage", STAGE), runs / "_hub")
         if got:
             for d in got.glob("checkpoint-step-*"):
                 shutil.copytree(d, run_dir / d.name, dirs_exist_ok=True)
