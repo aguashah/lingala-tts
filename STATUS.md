@@ -119,6 +119,10 @@ Done
   losses, finite check on the voice embedding, uninstall torchao before 5c, new Hub stage name `llm_5c2` (never resume the NaN run).
 - Kaggle GPU this week: 28.8 / 30 h used (resets Saturday 19 Dec). Commit v18: 0.5 h fp32 check that the loss is finite.
 
+- 2026-12-16 02:10: fp32 check (commit v18, ~12 min): voice embedding finite, then CUDA OOM at the first backward (14.5 GB).
+  Main cost was the trainable text-embedding copy (151k x 2048, ~5 GB with grads + Adam in fp32). Now: LoRA only (no embedding
+  training), batch 2 x accum 16. Commit v19: 0.3 h check.
+
 Not done yet
-- 5c fp32 check (commit v18, 0.5 h) -> full 5c run after the Saturday quota reset; MOS sheet needs native raters; then docs/model card/final report; MOS sheet needs native raters
+- 5c fp32 check (commit v19, 0.3 h) -> full 5c run after the Saturday quota reset; MOS sheet needs native raters; then docs/model card/final report; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)
