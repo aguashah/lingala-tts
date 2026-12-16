@@ -67,7 +67,11 @@ class Qwen3System(System):
         from qwen_tts import Qwen3TTSModel
 
         self.m = Qwen3TTSModel.from_pretrained(
-            str(path), device_map="cuda:0", dtype=torch.float16, attn_implementation="sdpa"
+            # fp32: in fp16 (T4 has no bf16) the sampler hit NaN probabilities -> CUDA device-side assert
+            str(path),
+            device_map="cuda:0",
+            dtype=torch.float32,
+            attn_implementation="sdpa",
         )
         self.speaker = speaker
         self.sample_rate = 24000

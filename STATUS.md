@@ -123,6 +123,11 @@ Done
   Main cost was the trainable text-embedding copy (151k x 2048, ~5 GB with grads + Adam in fp32). Now: LoRA only (no embedding
   training), batch 2 x accum 16. Commit v19: 0.3 h check.
 
+- 2026-12-16 02:50: fp32 check (commit v19, 0.3 h train + merge): **5c trains** - loss 4.90 (step 10) -> 3.54 (step 70), finite;
+  merge OK. Eval then crashed: inference in fp16 sampled from NaN probabilities (CUDA device-side assert). Fix: fp32 inference
+  and fp32 merge. When the budget is exhausted the stage now pulls + merges the latest adapter instead of doing nothing.
+- Kaggle GPU: ~29.5 / 30 h this week. Full 5c run (stage llm_5c2, resumes from step 70, budget 4 h) after the Saturday 19 Dec reset.
+
 Not done yet
-- 5c fp32 check (commit v19, 0.3 h) -> full 5c run after the Saturday quota reset; MOS sheet needs native raters; then docs/model card/final report; MOS sheet needs native raters
+- 5c full run + eval (Sat 19 Dec); MOS sheet needs native raters; then docs/model card/final report; MOS sheet needs native raters
 - GPU used: ~0.6 h (failed pull) + 0.46 h (v2) + 0.46 h (v3) ≈ 1.5 h of 30 (ledger on HF starts after this)

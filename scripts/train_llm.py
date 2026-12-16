@@ -367,7 +367,7 @@ def merge(cfg: dict, run_dir: Path) -> Path:
     ck = latest_local(run_dir)
     assert ck is not None, "no checkpoint to merge"
     base_dir = Path(snapshot_download(tl["base_model"]))
-    tts = Qwen3TTSModel.from_pretrained(str(base_dir), torch_dtype=torch.float16, attn_implementation="sdpa")
+    tts = Qwen3TTSModel.from_pretrained(str(base_dir), torch_dtype=torch.float32, attn_implementation="sdpa")
     merged = PeftModel.from_pretrained(tts.model, str(ck)).merge_and_unload()
     out = run_dir / "merged"
     shutil.copytree(base_dir, out, dirs_exist_ok=True)
@@ -402,8 +402,8 @@ def main() -> None:
     if a.merge_only:
         merge(cfg, run_dir)
         return
-    raw_jsonl, codes_jsonl = prepare(cfg, work)
     if a.prepare_only:
+        prepare(cfg, work)
         return
 
     budget = tl["max_gpu_hours"]
@@ -413,14 +413,16 @@ def main() -> None:
         ensure_repo(hub["checkpoint_repo"])
         used = stage_hours(hub["checkpoint_repo"], tl.get("stage", STAGE))
         print(f"[5c] GPU budget: {used:.2f}/{budget} h used")
-        if used >= budget:
-            print("[5c] budget exhausted")
-            return
-        budget -= used
         got = pull_run(hub["checkpoint_repo"], tl.get("stage", STAGE), runs / "_hub")
         if got:
             for d in got.glob("checkpoint-step-*"):
                 shutil.copytree(d, run_dir / d.name, dirs_exist_ok=True)
+        if used >= budget:
+            print("[5c] budget exhausted - merging the latest adapter for eval")
+            merge(cfg, run_dir)
+            return
+        budget -= used
+    raw_jsonl, codes_jsonl = prepare(cfg, work)
     encode_codes(cfg, raw_jsonl, codes_jsonl, "cuda:0")
     train(cfg, codes_jsonl, run_dir, use_hub, budget)
     merge(cfg, run_dir)
