@@ -232,7 +232,12 @@ def train(cfg: dict, codes_jsonl: Path, run_dir: Path, use_hub: bool, budget_h: 
     opt = torch.optim.AdamW(
         [p for p in model.parameters() if p.requires_grad], lr=tl["lr"], weight_decay=0.01
     )
-    scaler = torch.amp.GradScaler("cuda")
+    # Run 1 (fp16 autocast on a T4) was NaN from the very first step and burned its whole 3.5 h budget:
+    # Qwen3-TTS is a bf16 model and overflows in fp16; T4 has no bf16. Default is now fp32 compute.
+    fp16 = tl.get("precision", "fp32") == "fp16"
+    adt = torch.float16 if fp16 else torch.float32
+    amp = (lambda: torch.autocast("cuda", dtype=torch.float16)) if fp16 else contextlib.nullcontext
+    scaler = torch.amp.GradScaler("cuda", enabled=fp16)
     step, epoch, spk_emb = 0, 0, None
 
     ck = latest_local(run_dir)
@@ -243,7 +248,8 @@ def train(cfg: dict, codes_jsonl: Path, run_dir: Path, use_hub: bool, budget_h: 
 
         set_peft_model_state_dict(model, load_file(str(ck / "adapter_model.safetensors")))
         opt.load_state_dict(state["optimizer"])
-        scaler.load_state_dict(state["scaler"])
+        if fp16 and state.get("scaler"):  # a disabled (fp32) scaler saves an empty state: nothing to load
+            scaler.load_state_dict(state["scaler"])
         step, epoch, spk_emb = state["step"], state["epoch"], state.get("spk_emb")
         print(f"[5c] resumed from {ck.name} (step {step}, epoch {epoch})")
 
@@ -281,14 +287,6 @@ def train(cfg: dict, codes_jsonl: Path, run_dir: Path, use_hub: bool, budget_h: 
                 shutil.rmtree(old, ignore_errors=True)
         last_save = time.time()
         print(f"[5c] saved {d.name}", flush=True)
-
-    # Run 1 (fp16 autocast on a T4) was NaN from the very first step and burned its whole 3.5 h budget:
-    # Qwen3-TTS is a bf16 model and overflows in fp16; T4 has no bf16. Default is now fp32 compute.
-    fp16 = tl.get("precision", "fp32") == "fp16"
-    adt = torch.float16 if fp16 else torch.float32
-    amp = (lambda: torch.autocast("cuda", dtype=torch.float16)) if fp16 else contextlib.nullcontext
-    if not fp16:
-        scaler = torch.amp.GradScaler("cuda", enabled=False)
 
     if spk_emb is None:  # the voice we ship = the Bible speaker's embedding
         ref = json.loads((codes_jsonl.parent / "bible_ref.json").read_text())["ref_audio"]
