@@ -99,7 +99,9 @@ ECAPA similarity to BibleTTS reference clips. ± = 95% CI.
 |---|---|---|---|---|---|---|
 | Coqui openbible baseline | 0.024 ± 0.012 | 0.766 ± 0.020 | 3.18 s | pending raters | pending | pending |
 | VITS fine-tune (5b, Bible-only run 4) | 0.024 ± 0.012 | 0.772 ± 0.021 | 2.70 s | pending raters | pending | pending |
-| Qwen3-TTS LoRA (5c) | running | | | | | |
+| Qwen3-TTS LoRA (5c, 913 steps / 4 GPU h) | 0.935 ± 0.033 | 0.119 ± 0.014 | 5.42 s | not rated: unintelligible | - | - |
+
+5c was trained and evaluated on 2026-12-19 and rejected: it learned to stop but not to speak Lingala (see STATUS.md). The shipped voice is 5b.
 
 5b is statistically indistinguishable from the base on these metrics (and ~15% faster speech). Why it is Bible-only,
 and the 5 training runs behind that decision, are in [MODEL_CARD.md](MODEL_CARD.md).

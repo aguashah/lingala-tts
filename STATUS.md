@@ -144,3 +144,12 @@ Not done yet
 - Fix: inputs of 1–2 words are said inside a carrier sentence ("Liloba oyo ezali …") and the word is cut out at the exact token boundary, using per-token durations that the ONNX export now exposes as a 2nd output `durations` (frames × 256 = samples; Identity node, waveform unchanged). On by default in `OnnxVits.synthesize` and the CLI (`--no-word-mode` to disable). `scripts/export.py` adds the output on every export.
 - iOS app: do the same — prefix the carrier, read `durations`, cut at sum(durations[:2·len(prefix chars)])·256.
 - TODO: patched exports are local only; re-upload exports/vits_5b to HF on Saturday's run. Native A/B of old vs new pending.
+
+## 2026-12-19 — 5c full run: trained, evaluated, rejected
+- v20: crashed at resume (empty fp32 GradScaler state) after ~10 min → fixed (5fc9fb5).
+- v21: trained llm_5c2 to step 913 (3.7 h; loss 4.9 → ~2.8–3.5, noisy, finite throughout). Merge OK. Eval crashed: the first sentence never emitted end-of-speech, ran to the 2048-token default (~170 s audio, 28 min) and the ASR OOM'd; merged weights lost with it.
+- v22 (eval only, f6d309a): length cap + 30 s ASR guard; merged model uploaded first (HF exports/llm_5c).
+- **Result 5c: ASR CER 0.935 ± 0.033, speaker sim 0.119 ± 0.014, 0/50 clips hit the length cap.** It now stops, but it is unintelligible and not the Bible voice. Rejected; no more GPU on 5c. Likely cause: Qwen3-TTS has no Lingala in pretraining, and ~900 LoRA steps on a few hours of mixed-speaker audio is far too little to teach a 0.6B LLM-TTS a new language.
+- 5b export on HF (exports/vits_5b) re-uploaded with the `durations` output (word mode).
+- MMS comparison did not run: `facebook/mms-tts-lin` does not exist (Meta never released Lingala TTS). Only an unofficial community fine-tune exists (khof312/mms-tts-lin); not evaluated.
+- Kaggle GPU this week: ~5 h / 30 h. Project total ≈ 43 GPU h (VITS 34.2, align 0.1, 5c 3.5 lost to NaN + 4.0 + ~1 h crashed/eval runs).

@@ -146,7 +146,7 @@ eval:
     baseline_openbible: {kind: onnx, path: exports/baseline_openbible/model.onnx}  # scripts/export.py --base
     vits_5b: {kind: onnx, path: exports/vits_5b/model.onnx}
     llm_5c: {kind: qwen3tts, path: runs/llm_5c/merged}
-    mms_lin: {kind: mms, model_id: facebook/mms-tts-lin}  # comparison only (CC-BY-NC), never shipped
+    mms_lin: {kind: mms, model_id: khof312/mms-tts-lin}  # comparison only, never shipped. Meta has NO official mms-tts-lin (404); this is an unofficial community fine-tune - not run yet
 
 export:
   onnx_opset: 17
