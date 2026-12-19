@@ -128,31 +128,37 @@ def main() -> None:
     elif stage == "llm":
         # peft's LoRA dispatch imports torchao when present; Kaggle ships 0.10, peft needs >0.16 -> merge crashed
         sh("pip -q uninstall -y torchao || true")
-        sh("python scripts/train_llm.py")
-        sh("python scripts/evaluate.py --systems llm_5c")
-        sh(  # separate path: don't overwrite the baseline/5b metrics.json already on the Hub
+        sh("python scripts/train_llm.py")  # budget exhausted -> pulls the last checkpoint and merges
+        up = (
             'python -c "from hub_sync import resolve_repo; from huggingface_hub import HfApi; import os; '
             "a=HfApi(token=os.environ['HF_TOKEN']); r=resolve_repo('me/lingala-tts-checkpoints'); "
-            "a.upload_folder(repo_id=r, folder_path='eval/results', path_in_repo='eval/results_llm_5c'); "
-            "a.upload_folder(repo_id=r, folder_path='runs/llm_5c/merged', path_in_repo='exports/llm_5c')\""
+            "a.upload_folder(repo_id=r, folder_path='{src}', path_in_repo='{dst}')\""
         )
-        # extras, never fatal: Meta MMS comparison + 5b export with the 'durations' output (word mode)
-        for cmd in (
+        # upload the merged model FIRST: v21's eval crashed and the merged weights were lost with it
+        steps = [
+            up.format(src="runs/llm_5c/merged", dst="exports/llm_5c"),
+            "python scripts/evaluate.py --systems llm_5c",
+            # separate path: don't overwrite the baseline/5b metrics.json already on the Hub
+            up.format(src="eval/results", dst="eval/results_llm_5c"),
             "rm -rf eval/results && python scripts/evaluate.py --systems mms_lin && "
-            'python -c "from hub_sync import resolve_repo; from huggingface_hub import HfApi; import os; '
-            "a=HfApi(token=os.environ['HF_TOKEN']); r=resolve_repo('me/lingala-tts-checkpoints'); "
-            "a.upload_folder(repo_id=r, folder_path='eval/results', path_in_repo='eval/results_mms')\"",
+            + up.format(src="eval/results", dst="eval/results_mms"),
+            # 5b export with the 'durations' output (word mode)
             'python -c "from hub_sync import resolve_repo; from huggingface_hub import HfApi, snapshot_download; '
             "import os, sys; sys.path.insert(0, 'scripts'); from export import add_durations_output; "
             "r=resolve_repo('me/lingala-tts-checkpoints'); t=os.environ['HF_TOKEN']; "
-            "d=snapshot_download(r, allow_patterns=['exports/vits_5b/*'], local_dir='hubx', token=t); "
+            "snapshot_download(r, allow_patterns=['exports/vits_5b/*'], local_dir='hubx', token=t); "
             "[add_durations_output(f'hubx/exports/vits_5b/{f}') for f in ('model.onnx', 'model.int8.onnx')]; "
             "HfApi(token=t).upload_folder(repo_id=r, folder_path='hubx/exports/vits_5b', path_in_repo='exports/vits_5b')\"",
-        ):
+        ]
+        failed = []
+        for cmd in steps:  # each step independent: one failure must not lose the others' results
             try:
                 sh(cmd)
             except subprocess.CalledProcessError as e:
-                print(f"extra step failed (ignored): {e}")
+                failed.append(cmd[:60])
+                print(f"step failed (continuing): {e}")
+        if failed:
+            print("FAILED STEPS:", failed)
 
 
 if __name__ == "__main__":

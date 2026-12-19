@@ -75,13 +75,24 @@ class Qwen3System(System):
         )
         self.speaker = speaker
         self.sample_rate = 24000
+        self.capped = 0  # utterances that never emitted end-of-speech and ran into the length cap
+
+    TOKENS_PER_S = 12  # Qwen3-TTS-12Hz codec frames per second
 
     def synth(self, text):
         from lingala_tts.lingala_text import normalize
 
-        wavs, sr = self.m.generate_custom_voice(text=normalize(text), speaker=self.speaker)
+        # v21 eval: the first sentence never stopped and ran to the 2048-token default (~170 s,
+        # ~28 min on a T4), then the ASR OOM'd on it. Cap at a generous ~2x the expected length.
+        cap = int(self.TOKENS_PER_S * (0.12 * len(text) + 3))
+        wavs, sr = self.m.generate_custom_voice(
+            text=normalize(text), speaker=self.speaker, max_new_tokens=cap
+        )
         self.sample_rate = sr
-        return np.asarray(wavs[0], dtype=np.float32)
+        y = np.asarray(wavs[0], dtype=np.float32)
+        if len(y) / sr * self.TOKENS_PER_S >= cap - 2:
+            self.capped += 1
+        return y
 
 
 class MmsSystem(System):
@@ -203,7 +214,10 @@ def main() -> None:
                 if asr is not None:
                     import librosa
 
-                    hyp = asr.transcribe([librosa.resample(y, orig_sr=sysm.sample_rate, target_sr=16000)])[0]
+                    y30 = y[: 30 * sysm.sample_rate]  # ASR memory guard (a runaway clip OOM'd a T4)
+                    hyp = asr.transcribe([librosa.resample(y30, orig_sr=sysm.sample_rate, target_sr=16000)])[
+                        0
+                    ]
                     cers.append(cer(normalize_for_asr(s["text"]), normalize_for_asr(hyp)))
         cm, cci = mean_ci95(cers)
         sm, sci = mean_ci95(sims)
@@ -216,6 +230,8 @@ def main() -> None:
             "speaker_sim_method": enc.kind if sims else None,
             "mean_duration_s": round(float(np.mean(durs)), 2),
             "asr_model": ec["asr_model"] if cers else None,
+            "hit_length_cap": getattr(sysm, "capped", None),
+            "n_synthesized": len(sents),
         }
         print(json.dumps(metrics[name], indent=2))
         mpath.write_text(json.dumps(metrics, indent=2))
