@@ -136,6 +136,23 @@ def main() -> None:
             "a.upload_folder(repo_id=r, folder_path='eval/results', path_in_repo='eval/results_llm_5c'); "
             "a.upload_folder(repo_id=r, folder_path='runs/llm_5c/merged', path_in_repo='exports/llm_5c')\""
         )
+        # extras, never fatal: Meta MMS comparison + 5b export with the 'durations' output (word mode)
+        for cmd in (
+            "rm -rf eval/results && python scripts/evaluate.py --systems mms_lin && "
+            'python -c "from hub_sync import resolve_repo; from huggingface_hub import HfApi; import os; '
+            "a=HfApi(token=os.environ['HF_TOKEN']); r=resolve_repo('me/lingala-tts-checkpoints'); "
+            "a.upload_folder(repo_id=r, folder_path='eval/results', path_in_repo='eval/results_mms')\"",
+            'python -c "from hub_sync import resolve_repo; from huggingface_hub import HfApi, snapshot_download; '
+            "import os, sys; sys.path.insert(0, 'scripts'); from export import add_durations_output; "
+            "r=resolve_repo('me/lingala-tts-checkpoints'); t=os.environ['HF_TOKEN']; "
+            "d=snapshot_download(r, allow_patterns=['exports/vits_5b/*'], local_dir='hubx', token=t); "
+            "[add_durations_output(f'hubx/exports/vits_5b/{f}') for f in ('model.onnx', 'model.int8.onnx')]; "
+            "HfApi(token=t).upload_folder(repo_id=r, folder_path='hubx/exports/vits_5b', path_in_repo='exports/vits_5b')\"",
+        ):
+            try:
+                sh(cmd)
+            except subprocess.CalledProcessError as e:
+                print(f"extra step failed (ignored): {e}")
 
 
 if __name__ == "__main__":

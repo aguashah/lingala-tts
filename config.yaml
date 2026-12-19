@@ -146,6 +146,7 @@ eval:
     baseline_openbible: {kind: onnx, path: exports/baseline_openbible/model.onnx}  # scripts/export.py --base
     vits_5b: {kind: onnx, path: exports/vits_5b/model.onnx}
     llm_5c: {kind: qwen3tts, path: runs/llm_5c/merged}
+    mms_lin: {kind: mms, model_id: facebook/mms-tts-lin}  # comparison only (CC-BY-NC), never shipped
 
 export:
   onnx_opset: 17

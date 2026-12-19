@@ -84,7 +84,30 @@ class Qwen3System(System):
         return np.asarray(wavs[0], dtype=np.float32)
 
 
+class MmsSystem(System):
+    """Meta MMS-TTS (facebook/mms-tts-lin) - comparison only: CC-BY-NC, never shipped."""
+
+    def __init__(self, model_id: str):
+        import torch
+        from transformers import AutoTokenizer, VitsModel
+
+        self.torch = torch
+        self.tok = AutoTokenizer.from_pretrained(model_id)
+        self.m = VitsModel.from_pretrained(model_id).eval()
+        self.sample_rate = self.m.config.sampling_rate
+
+    def synth(self, text):
+        from lingala_tts.lingala_text import normalize
+
+        inputs = self.tok(normalize(text), return_tensors="pt")
+        with self.torch.no_grad():
+            y = self.m(**inputs).waveform
+        return y.detach().cpu().numpy().reshape(-1).astype(np.float32)
+
+
 def make_system(name: str, spec: dict, cfg: dict) -> System:
+    if spec["kind"] == "mms":
+        return MmsSystem(spec["model_id"])
     if spec["kind"] == "onnx":
         return OnnxSystem(Path(spec["path"]).parent)
     if spec["kind"] == "coqui":
